@@ -9,8 +9,9 @@ rule was designed to check, in the author's words. Field names (e.g. `antRxFailu
 `hardwareInfo.*` (CPU/GPU/platform classification) and `SensorMetrics.*`.
 
 A correlation check written as `fps` vs `udp_stc` uses the `fps vs udp_stc correlation` line of the
-summary, measured over the first 30 minutes of an activity. An inverse check with threshold 0.35
-is met when that coefficient is -0.35 or lower. The two fps averages on the same line (busiest and
+summary. It is measured over the first 30 minutes of an activity, or over the whole ride when only
+that meets the check; the line says which. It needs at least 20 one-minute samples. An inverse
+check with threshold 0.35 is met when that coefficient is -0.35 or lower. The two fps averages on the same line (busiest and
 quietest third of minutes for server-to-client packets) show how large the drop is; a strong
 coefficient with almost no difference between them is not a real frame rate drop.
 

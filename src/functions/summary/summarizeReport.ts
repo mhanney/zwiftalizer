@@ -75,10 +75,10 @@ function summarizeActivity(activity: Activity, index: number): string[] {
   const correlated: FpsUdpCorrelation | undefined =
     correlateFpsWithUdp(activity);
   lines.push(
-    "- fps vs udp_stc correlation (first 30 min): " +
+    "- fps vs udp_stc correlation" +
       (correlated
-        ? `${correlated.coefficient}, from ${correlated.samples} one-minute samples; fps averaged ${correlated.fpsWhenBusiest} in the busiest third of minutes and ${correlated.fpsWhenQuietest} in the quietest third`
-        : "not enough data"),
+        ? ` (${correlated.window}): ${correlated.coefficient}, from ${correlated.samples} one-minute samples; fps averaged ${correlated.fpsWhenBusiest} in the busiest third of minutes and ${correlated.fpsWhenQuietest} in the quietest third`
+        : ": not enough data"),
   );
 
   // ANT+

@@ -103,24 +103,68 @@ describe("correlateFpsWithUdp", () => {
     expect(result?.fpsWhenQuietest).toBe(60);
   });
 
-  it("only looks at the first 30 minutes", () => {
+  it("uses the first 30 minutes when they meet the check", () => {
     // perfectly inverse for 30 minutes, then perfectly aligned for 60 more
     const result = correlateFpsWithUdp(
       activity(
         90,
         (m) => (m < 30 ? 60 - m : m),
-        (m) => (m < 30 ? 500 + m * 100 : 500 + m * 100),
+        (m) => 500 + m * 100,
       ),
     );
+    expect(result?.window).toBe("first 30 min");
     expect(result?.samples).toBe(30);
     expect(result?.coefficient).toBe(-1);
   });
 
-  it("gives no answer with fewer than 10 samples", () => {
+  it("uses the whole ride when only that meets the check", () => {
+    // nothing to see for 30 minutes, then fps falls as packets rise
+    const result = correlateFpsWithUdp(
+      activity(
+        90,
+        (m) => (m < 30 ? (m % 2 === 0 ? 59 : 60) : 90 - m),
+        (m) => (m < 30 ? (m % 4 < 2 ? 500 : 510) : 500 + m * 100),
+      ),
+    );
+    expect(result?.window).toBe("whole ride");
+    expect(result?.samples).toBe(90);
+    expect(result?.coefficient).toBeLessThanOrEqual(-0.35);
+  });
+
+  it("reports the first 30 minutes when neither meets the check", () => {
+    const result = correlateFpsWithUdp(
+      activity(
+        90,
+        (m) => 40 + m,
+        (m) => 500 + m * 100,
+      ),
+    );
+    expect(result?.window).toBe("first 30 min");
+    expect(result?.coefficient).toBe(1);
+  });
+
+  it("uses the whole ride when the first 30 minutes have too few samples", () => {
+    // fps logging starts 15 minutes in
+    const ride: Minimal = activity(
+      60,
+      (m) => 40 + m,
+      (m) => 500 + m * 100,
+    );
+    const fpsPoints: [number, number][] = ride.fps?.points ?? [];
+    fpsPoints.splice(
+      0,
+      fpsPoints.findIndex(([time]) => time > START + 15 * MINUTE),
+    );
+    const result = correlateFpsWithUdp(ride);
+    expect(result?.window).toBe("whole ride");
+    expect(result?.samples).toBe(45);
+  });
+
+  it("gives no answer with fewer than 20 samples", () => {
     expect(
       correlateFpsWithUdp(
         activity(
-          9,
+          19,
           (m) => 60 - m,
           (m) => 500 + m,
         ),
@@ -260,8 +304,6 @@ describe("summary lines", () => {
       ),
       "https://example.com/d",
     );
-    expect(short).toContain(
-      "- fps vs udp_stc correlation (first 30 min): not enough data",
-    );
+    expect(short).toContain("- fps vs udp_stc correlation: not enough data");
   });
 });

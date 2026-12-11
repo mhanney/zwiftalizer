@@ -4,11 +4,17 @@ import { RouteSegment } from "../../types/routeSegment";
 import { timeByRoute } from "../activity/parseRoutes";
 import { avg, correlation, percentile } from "../utils/arrayStats";
 
-/** The correlation is measured over this much of the start of the activity. */
-const CORRELATION_WINDOW_MINUTES: number = 30;
+/** The correlation is measured over this much of the start of the activity first. */
+const EARLY_WINDOW_MINUTES: number = 30;
 
 /** Fewer samples than this is too few for the correlation to mean anything. */
-const MIN_CORRELATION_SAMPLES: number = 10;
+const MIN_CORRELATION_SAMPLES: number = 20;
+
+/**
+ * The "inverse, threshold 0.35" of the fps vs udp_stc checks in
+ * DIAGNOSTICS.txt: the check is met at this coefficient or lower.
+ */
+const INVERSE_CORRELATION_THRESHOLD: number = -0.35;
 
 interface RouteFps {
   name: string;
@@ -21,6 +27,8 @@ interface RouteFps {
 interface FpsUdpCorrelation {
   /** Pearson coefficient, -1 to 1. Negative: fps falls as packets rise. */
   coefficient: number;
+  /** The part of the activity the coefficient was measured over. */
+  window: "first 30 min" | "whole ride";
   samples: number;
   /** Average fps in the third of samples with the most packets. */
   fpsWhenBusiest: number;
@@ -68,31 +76,22 @@ function averageFps(samples: [number, number][]): number {
   return Math.round(avg(samples.map(([fps]: [number, number]) => fps)));
 }
 
+type CorrelationInput = Pick<
+  Activity,
+  "startTimestampMilliseconds" | "fps" | "networkMetricsUdp"
+>;
+
 /**
- * How closely frame rate follows the rate of server-to-client UDP packets,
- * which rises with the number of riders nearby. This is the "fps vs udp_stc"
- * correlation check in DIAGNOSTICS.txt: a clearly negative coefficient means
- * frame rate drops when more riders are around, which points at the CPU.
- *
- * Zwift logs UDP metrics about once a minute and fps every few seconds, so
- * each sample pairs one UDP metrics line with the average fps since the
- * previous one. Only the first 30 minutes are used: that is where a bunch
- * start shows, before a long ride dilutes it.
- *
- * Returns undefined when there are too few samples, or fps or the packet rate
- * never changes.
+ * The correlation up to a time. Undefined when there are too few samples, or
+ * fps or the packet rate never changes.
  */
-function correlateFpsWithUdp(
-  activity: Pick<
-    Activity,
-    "startTimestampMilliseconds" | "fps" | "networkMetricsUdp"
-  >,
+function correlateUntil(
+  activity: CorrelationInput,
+  window: FpsUdpCorrelation["window"],
+  windowEnd: number,
 ): FpsUdpCorrelation | undefined {
   const fpsPoints: [number, number][] = activity.fps?.points ?? [];
   const udpPoints: number[][] = activity.networkMetricsUdp?.points ?? [];
-  const windowEnd: number =
-    activity.startTimestampMilliseconds +
-    CORRELATION_WINDOW_MINUTES * 60 * MILLISECONDS_IN_A_SECOND;
 
   // [average fps, server-to-client packets] for each UDP metrics line
   const samples: [number, number][] = [];
@@ -130,10 +129,53 @@ function correlateFpsWithUdp(
   const third: number = Math.floor(samples.length / 3);
   return {
     coefficient: Math.round(coefficient * 100) / 100,
+    window,
     samples: samples.length,
     fpsWhenBusiest: averageFps(quietestFirst.slice(-third)),
     fpsWhenQuietest: averageFps(quietestFirst.slice(0, third)),
   };
+}
+
+/**
+ * How closely frame rate follows the rate of server-to-client UDP packets,
+ * which rises with the number of riders nearby. This is the "fps vs udp_stc"
+ * correlation check in DIAGNOSTICS.txt: a clearly negative coefficient means
+ * frame rate drops when more riders are around, which points at the CPU.
+ *
+ * Zwift logs UDP metrics about once a minute and fps every few seconds, so
+ * each sample pairs one UDP metrics line with the average fps since the
+ * previous one.
+ *
+ * The first 30 minutes are measured first: that is where a bunch start
+ * shows, before a long ride dilutes it. If that does not meet the check, the
+ * whole ride is measured, and used if it does meet it.
+ *
+ * Returns undefined when neither has enough samples, or fps or the packet
+ * rate never changes.
+ */
+function correlateFpsWithUdp(
+  activity: CorrelationInput,
+): FpsUdpCorrelation | undefined {
+  const early: FpsUdpCorrelation | undefined = correlateUntil(
+    activity,
+    "first 30 min",
+    activity.startTimestampMilliseconds +
+      EARLY_WINDOW_MINUTES * 60 * MILLISECONDS_IN_A_SECOND,
+  );
+  if (early && early.coefficient <= INVERSE_CORRELATION_THRESHOLD) {
+    return early;
+  }
+
+  const whole: FpsUdpCorrelation | undefined = correlateUntil(
+    activity,
+    "whole ride",
+    Infinity,
+  );
+  if (whole && whole.coefficient <= INVERSE_CORRELATION_THRESHOLD) {
+    return whole;
+  }
+
+  return early ?? whole;
 }
 
 export { fpsByRoute, correlateFpsWithUdp, RouteFps, FpsUdpCorrelation };
