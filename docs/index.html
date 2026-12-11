@@ -252,6 +252,11 @@
       <label class="button" for="file">Choose file…</label>
       <input type="file" id="file" accept=".txt,text/plain" hidden />
     </div>
+    <p class="note">
+      🔒 Your log file stays on your computer. This page reads it in your web browser and doesn't
+      upload it anywhere, not even to Zwiftalizer. The only thing that leaves your computer is the
+      short summary in step 3, and only when you paste it into a chatbot yourself.
+    </p>
     <p id="status" role="status"></p>
 
     <section id="result" hidden>
@@ -274,7 +279,8 @@
         </li>
       </ol>
       <p class="note">
-        This is what you'll paste. Your email address and Zwift player ID are not included.
+        This is what you'll paste, and it's all the chatbot sees: a summary, not your log file.
+        Your email address and Zwift player ID are not included.
         The names of your devices are included exactly as they appear in your log, so if one
         is named after you (for example "Jane's Apple Watch"), you can edit it in the box
         below before you copy.
