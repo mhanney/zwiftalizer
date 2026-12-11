@@ -2,12 +2,12 @@ import getEntryType from "./getEntryType";
 import { EntryType } from "../../types/entryType";
 
 describe("getEntryType", () => {
-  describe("ZP-over-IP detection", () => {
-    it("should classify ZwiftProtocol lines as ZP_OVER_IP", () => {
+  describe("Zwift Protocol lines", () => {
+    it("classifies devices paired over the network as ZP_OVER_IP", () => {
       const logLines: string[] = [
-        "[1234567890] [ZwiftProtocol] Device KICKR CORE 7DC0: Connected, protocol v2.1",
-        "[1234567891] [ZwiftProtocol] timeout device Test_Device occurred",
-        "[1234567892] [ZwiftProtocol] sync failure device Another_Device detected",
+        "[1234567890] Power: KICKR CORE 1A2B (0x1A2B3C4D) [ZP_OVER_IP]",
+        "[1234567890] Controllable Trainer: KICKR CORE 1A2B (0x1A2B3C4D) [ZP_OVER_IP]",
+        "[1234567890] Non-Selected: KICKR CORE 1A2B (0x1A2B3C4D) [ZP_OVER_IP]",
       ];
 
       logLines.forEach((line) => {
@@ -15,35 +15,20 @@ describe("getEntryType", () => {
       });
     });
 
-    it("should classify BLE+ZP config lines as ZP_OVER_IP", () => {
-      const logLines: string[] = [
-        '[1234567890] [BLE] Device use 1 for "KICKR CORE 7DC0" configured for Zwift Protocol v2.1',
-        '[1234567891] [BLE] Device use 2 for "Zwift Play-L 371B" configured for Zwift Protocol v1.5',
-        '[1234567892] [BLE] Device use 3 for "Test Device" configured for Zwift Protocol',
-      ];
-
-      logLines.forEach((line) => {
-        expect(getEntryType(line)).toBe(EntryType.ZP_OVER_IP);
-      });
-    });
-
-    it("should prioritize ZwiftProtocol over BLE classification", () => {
-      const zpLine: string =
-        "[1234567890] [ZwiftProtocol] Device KICKR: Connected";
-      const bleLine: string = "[1234567890] [BLE] Device KICKR: Connected";
-
-      expect(getEntryType(zpLine)).toBe(EntryType.ZP_OVER_IP);
-      expect(getEntryType(bleLine)).toBe(EntryType.BLE);
-    });
-
-    it("should prioritize BLE+ZP config over regular BLE", () => {
-      const zpConfigLine: string =
-        '[1234567890] [BLE] Device use 1 for "KICKR" configured for Zwift Protocol';
-      const regularBleLine: string =
-        "[1234567890] [BLE] Device KICKR: pairing completed";
-
-      expect(getEntryType(zpConfigLine)).toBe(EntryType.ZP_OVER_IP);
-      expect(getEntryType(regularBleLine)).toBe(EntryType.BLE);
+    it("does not treat other Zwift Protocol lines as network-paired devices", () => {
+      expect(
+        getEntryType("[1234567890] [ZwiftProtocol] Device name: Zwift Click"),
+      ).not.toBe(EntryType.ZP_OVER_IP);
+      expect(
+        getEntryType(
+          '[1234567890] [BLE] Device use 2 for "Zwift Click 3C4D" configured for Zwift Protocol.',
+        ),
+      ).toBe(EntryType.BLE);
+      expect(
+        getEntryType(
+          "[1234567890] ZP Input: Zwift Ride 5E6F (0x5E6F7A8B) [BLE]",
+        ),
+      ).toBe(EntryType.BLE);
     });
   });
 
@@ -105,10 +90,6 @@ describe("getEntryType", () => {
       });
     });
 
-    // Note: The NETWORK regex pattern contains complex negative lookahead logic
-    // that is part of the original codebase. Detailed testing of this legacy
-    // behavior is outside the scope of ZP-over-IP implementation.
-
     it("should classify FPS lines correctly", () => {
       const fpsLines: string[] = [
         "[1234567890] fps 60.5 stable",
@@ -150,45 +131,27 @@ describe("getEntryType", () => {
 
   describe("priority order verification", () => {
     it("should respect the correct priority order", () => {
-      // ZwiftProtocol (highest priority) - should be ZP_OVER_IP
-      expect(getEntryType("[1234567890] [ZwiftProtocol] test")).toBe(
-        EntryType.ZP_OVER_IP,
-      );
-
-      // BLE+ZP config (second priority) - should be ZP_OVER_IP
+      // device paired over the network - should be ZP_OVER_IP
       expect(
         getEntryType(
-          '[1234567890] [BLE] Device use 1 for "test" configured for Zwift Protocol',
+          "[1234567890] Power: KICKR CORE 1A2B (0x1A2B3C4D) [ZP_OVER_IP]",
         ),
       ).toBe(EntryType.ZP_OVER_IP);
 
-      // ANT (third priority) - should be ANT
+      // ANT - should be ANT
       expect(getEntryType("[1234567890] [ANT] test")).toBe(EntryType.ANT);
 
-      // BLE (sixth priority) - should be BLE
+      // BLE - should be BLE
       expect(getEntryType("[1234567890] [BLE] test")).toBe(EntryType.BLE);
 
-      // FPS (seventh priority) - should be FPS
+      // FPS - should be FPS
       expect(getEntryType("[1234567890] fps test")).toBe(EntryType.FPS);
 
-      // FTMS (eighth priority) - should be FTMS
+      // FTMS - should be FTMS
       expect(getEntryType("[1234567890] [ftms] test")).toBe(EntryType.FTMS);
 
-      // NETWORK (ninth priority) - should be NETWORK
+      // NETWORK - should be NETWORK
       expect(getEntryType("[1234567890] info test")).toBe(EntryType.NETWORK);
-    });
-
-    it("should handle hybrid BLE lines with ZP patterns correctly", () => {
-      // These lines contain both [BLE] and ZP-related content
-      // Should be classified as ZP_OVER_IP due to higher priority
-      const hybridLines: string[] = [
-        '[1234567890] [BLE] Device use 1 for "KICKR" configured for Zwift Protocol v2.1',
-        '[1234567891] [BLE] Device use 2 for "Play-L" configured for Zwift Protocol',
-      ];
-
-      hybridLines.forEach((line) => {
-        expect(getEntryType(line)).toBe(EntryType.ZP_OVER_IP);
-      });
     });
   });
 
@@ -211,16 +174,9 @@ describe("getEntryType", () => {
     });
 
     it("should handle case sensitivity correctly", () => {
-      // ZP patterns should be case-insensitive
-      expect(getEntryType("[1234567890] [zwiftprotocol] device test")).toBe(
-        EntryType.ZP_OVER_IP,
-      );
-      expect(getEntryType("[1234567890] [ZWIFTPROTOCOL] device test")).toBe(
-        EntryType.ZP_OVER_IP,
-      );
       expect(
         getEntryType(
-          '[1234567890] [ble] Device use 1 for "test" configured for zwift protocol',
+          "[1234567890] power: kickr core 1a2b (0x1a2b3c4d) [zp_over_ip]",
         ),
       ).toBe(EntryType.ZP_OVER_IP);
 
@@ -232,18 +188,13 @@ describe("getEntryType", () => {
     });
 
     it("should handle lines with multiple potential classifications", () => {
-      // Lines that could match multiple patterns should use highest priority
-      const multiMatchLines: string[] = [
-        "[1234567890] [ZwiftProtocol] [BLE] hybrid message", // Should be ZP_OVER_IP
-        '[1234567891] [BLE] Device use 1 for "test" configured for Zwift Protocol [ANT]', // Should be ZP_OVER_IP
-        "[1234567892] [ANT] [BLE] dual protocol message", // Should be ANT (higher priority)
-        "[1234567893] info network message", // Should be NETWORK (no BLE keyword)
-      ];
-
-      expect(getEntryType(multiMatchLines[0])).toBe(EntryType.ZP_OVER_IP);
-      expect(getEntryType(multiMatchLines[1])).toBe(EntryType.ZP_OVER_IP);
-      expect(getEntryType(multiMatchLines[2])).toBe(EntryType.ANT);
-      expect(getEntryType(multiMatchLines[3])).toBe(EntryType.NETWORK);
+      // ANT is checked before BLE
+      expect(
+        getEntryType("[1234567892] [ANT] [BLE] dual protocol message"),
+      ).toBe(EntryType.ANT);
+      expect(getEntryType("[1234567893] info network message")).toBe(
+        EntryType.NETWORK,
+      );
     });
   });
 });

@@ -85,9 +85,6 @@ function summarizeActivity(activity: Activity, index: number): string[] {
   lines.push(
     `- bleFtmsResends: ${count(activity.bleFtmsResends)}, bleFtmsTrainerResets: ${count(activity.bleFtmsTrainerResets)}`,
   );
-  if (activity.zpErrors) {
-    lines.push(`- zpErrors (Zwift Play): ${count(activity.zpErrors)}`);
-  }
 
   // Network
   const udpDisconnectSeconds: number[] = (
@@ -168,7 +165,9 @@ export function summarizeReport(
     `- Direct Connect / LAN devices: ${deviceList(session.bleDevicesLan)}`,
   ];
   if (session.zpDevices?.length) {
-    lines.push(`- Zwift Play devices: ${deviceList(session.zpDevices)}`);
+    lines.push(
+      `- Zwift Protocol over network (Wi-Fi or ethernet) devices: ${deviceList(session.zpDevices)}`,
+    );
   }
 
   if (!rides.length) {

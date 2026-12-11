@@ -19,9 +19,6 @@ const REGEX_PATTERNS = {
     /^\[[^\]]*\]\s+?(?:(?!INFO LEVEL|ERROR LEVEL|DISCONNECT ERROR|WARNING LEVEL).)*?\[?(info|warn|error|znet|connectionmanager)\]?\s?.*$/i,
   fpsLine: /^\[[^\]]*\]\s+?\[?[^:]*\]?\s*fps\s+?.*$/i,
   ftmsLine: /^\[[^\]]*\]\s+?\[?ftms\]?\s+?.*$/i,
-  zpProtocol: /^\[([^\]]*)\]\s+?\[ZwiftProtocol\]\s+(.*)$/i,
-  zpBleConfig:
-    /^\[([^\]]*)\]\s+?\[BLE\]\s+Device\s+use\s+(\d+)\s+for\s+"([^"]+)"\s+configured\s+for\s+Zwift\s+Protocol.*$/i,
   zpDeviceAssignment:
     /^\[([^\]]*)\]\s+([^:]+):\s+([^(]+)\s+\(([^)]+)\)\s+\[ZP_OVER_IP\]$/i,
 };
@@ -36,8 +33,6 @@ const FAST_PATTERNS = {
   ftms: ["ftms"],
   pairing: ["pairing deviceid"],
   deviceModel: ["did ", " mfg "],
-  zpProtocol: ["[ZwiftProtocol]"],
-  zpConfig: ["configured for Zwift Protocol"],
   zpDeviceAssignment: ["[ZP_OVER_IP]"],
 };
 
@@ -50,21 +45,7 @@ export default function getEntryType(input: string): EntryType {
   // Convert to lowercase once for fast string matching
   const lowerInput: string = input.toLowerCase();
 
-  // PRIORITY 1: Check for ZwiftProtocol lines first (highest priority)
-  if (lowerInput.includes("[zwiftprotocol]")) {
-    if (REGEX_PATTERNS.zpProtocol.test(input)) {
-      return EntryType.ZP_OVER_IP;
-    }
-  }
-
-  // PRIORITY 2: Check for BLE+ZP configuration lines (hybrid BLE/ZP)
-  if (lowerInput.includes("configured for zwift protocol")) {
-    if (REGEX_PATTERNS.zpBleConfig.test(input)) {
-      return EntryType.ZP_OVER_IP;
-    }
-  }
-
-  // PRIORITY 3: Check for ZP device assignment lines
+  // Devices paired using Zwift Protocol over the network: "... (0x…) [ZP_OVER_IP]"
   if (lowerInput.includes("[zp_over_ip]")) {
     if (REGEX_PATTERNS.zpDeviceAssignment.test(input)) {
       return EntryType.ZP_OVER_IP;

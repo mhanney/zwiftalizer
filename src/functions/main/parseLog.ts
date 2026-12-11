@@ -32,8 +32,7 @@ import { PairingType } from "../../types/pairingType";
 import { parseBleFtmsResends } from "../ble/parseBleFtmsResends";
 import { parseBleFtmsTrainerResets } from "../ble/parseBleFtmsTrainerResets";
 import { parseCompanionAppConnectionAttempts } from "../companion/parseCompanionAppConnectionAttempts";
-import { ZpDeviceParser, ZpDeviceParsingResult } from "../zp/parseZpDevices";
-import { ZpErrorParser, ZpErrorParsingResult } from "../zp/parseZpErrors";
+import { parseZpDevices } from "../zp/parseZpDevices";
 import { DataSeries } from "../../types/dataSeries";
 
 /**
@@ -143,15 +142,9 @@ function parseLogSync(log: string, id: string): Report {
     PairingType.BLE_LAN,
   );
 
-  // Parse ZP-over-IP devices
-  const zpLines: string[] = mappedEntries.get(EntryType.ZP_OVER_IP) as string[];
-  if (zpLines && zpLines.length > 0) {
-    const zpDeviceResult: ZpDeviceParsingResult =
-      ZpDeviceParser.parseZpDevices(zpLines);
-    session.zpDevices = zpDeviceResult.devices;
-  } else {
-    session.zpDevices = [];
-  }
+  session.zpDevices = parseZpDevices(
+    mappedEntries.get(EntryType.ZP_OVER_IP) as string[],
+  );
 
   const activities: Activity[] = parseActivities(
     logEntries,
@@ -168,9 +161,6 @@ function parseLogSync(log: string, id: string): Report {
     const ftmsLines: string[] = mappedEntries.get(EntryType.FTMS) as string[];
     const antLines: string[] = mappedEntries.get(EntryType.ANT) as string[];
     const netLines: string[] = mappedEntries.get(EntryType.NETWORK) as string[];
-    const zpLines: string[] = mappedEntries.get(
-      EntryType.ZP_OVER_IP,
-    ) as string[];
 
     // Create xaxis for internal timestamp matching (needed for ANT device pairing)
     // timeAxis now returns DataSeries with either points or compressed format
@@ -253,13 +243,6 @@ function parseLogSync(log: string, id: string): Report {
     activity.latencyTestFailures = parseLatencyThresholdTests(netLines);
     activity.companionAppConnectionAttempts =
       parseCompanionAppConnectionAttempts(netLines);
-
-    // Parse ZP-over-IP errors for this activity
-    if (zpLines && zpLines.length > 0) {
-      const zpErrorResult: ZpErrorParsingResult =
-        ZpErrorParser.parseZpErrors(zpLines);
-      activity.zpErrors = zpErrorResult.timeSeries;
-    }
   });
 
   // Remove xaxis from activities with no meaningful data to reduce file size
@@ -345,17 +328,9 @@ async function parseLogAsync(
       PairingType.BLE_LAN,
     );
 
-    // Parse ZP-over-IP devices
-    const zpLines: string[] = mappedEntries.get(
-      EntryType.ZP_OVER_IP,
-    ) as string[];
-    if (zpLines && zpLines.length > 0) {
-      const zpDeviceResult: ZpDeviceParsingResult =
-        ZpDeviceParser.parseZpDevices(zpLines);
-      session.zpDevices = zpDeviceResult.devices;
-    } else {
-      session.zpDevices = [];
-    }
+    session.zpDevices = parseZpDevices(
+      mappedEntries.get(EntryType.ZP_OVER_IP) as string[],
+    );
 
     // Stage 4: Parse activities
     await progressManager.reportProgress(
@@ -399,9 +374,6 @@ async function parseLogAsync(
       const antLines: string[] = mappedEntries.get(EntryType.ANT) as string[];
       const netLines: string[] = mappedEntries.get(
         EntryType.NETWORK,
-      ) as string[];
-      const zpLines: string[] = mappedEntries.get(
-        EntryType.ZP_OVER_IP,
       ) as string[];
 
       // Create xaxis for internal timestamp matching (needed for ANT device pairing)
@@ -485,13 +457,6 @@ async function parseLogAsync(
       activity.latencyTestFailures = parseLatencyThresholdTests(netLines);
       activity.companionAppConnectionAttempts =
         parseCompanionAppConnectionAttempts(netLines);
-
-      // Parse ZP-over-IP errors for this activity
-      if (zpLines && zpLines.length > 0) {
-        const zpErrorResult: ZpErrorParsingResult =
-          ZpErrorParser.parseZpErrors(zpLines);
-        activity.zpErrors = zpErrorResult.timeSeries;
-      }
 
       progressManager.incrementProgress();
     }

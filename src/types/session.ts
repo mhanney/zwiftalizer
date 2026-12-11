@@ -17,6 +17,7 @@ interface Session {
   bleDevicesNative: DevicePairing[];
   bleDevicesCompanion: DevicePairing[];
   bleDevicesLan: DevicePairing[];
+  /** Paired using Zwift Protocol over the network (Wi-Fi or ethernet). */
   zpDevices?: DevicePairing[];
   isVideoCaptureEnabled?: boolean;
 }

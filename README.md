@@ -9,7 +9,8 @@ The Zwift `Log.txt` parser that powered Zwiftalizer (2016–2026), written in Ty
 - Graphics: FPS time series
 - ANT+: paired devices, Rx Fail counts per channel, disconnects, FE-C transfer failures
 - Bluetooth: devices (native, companion app, LAN/Direct Connect), disconnects, FTMS resends and trainer resets
-- Zwift Play controllers: devices and errors
+- Zwift Protocol over network: devices paired with `[ZP_OVER_IP]`, such as a KICKR CORE on Wi-Fi
+  or ethernet. (Zwift Play, Click and Ride controllers pair over Bluetooth and are listed there.)
 - Network: UDP metrics, latency threshold tests, world clock offsets
 - Activities: start/end times and worlds
 

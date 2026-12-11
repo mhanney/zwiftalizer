@@ -39,7 +39,6 @@ interface Activity {
   };
   xaxis?: DataSeries; // Optional: only included when activity has meaningful data
   antFetTransferFails: DataSeries;
-  zpErrors?: DataSeries; // Optional property for ZP-over-IP error time-series
   groupEventDetails?: GroupEvent; // Optional property for group event details
   companionAppConnectionAttempts?: DataSeries; // Optional property
 }

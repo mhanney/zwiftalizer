@@ -149,22 +149,8 @@ const brakingAvailable: RegExp =
 const companionAppConnectionAttempts: RegExp =
   /^\[([^\]]*)\]\s+?\[?[^:]*\]?\s*\[?INFO\]?\s+?auxiliary\s+?controller\s+?attempting\s+?to\s+?connect\s+?to\s+?phone.*$/i;
 
-// ZP-over-IP patterns addition
-const zpProtocolLine: RegExp = /^\[([^\]]*)\]\s+?\[ZwiftProtocol\]\s+(.*)$/i;
-const zpBleConfig: RegExp =
-  /^\[([^\]]*)\]\s+?\[BLE\]\s+Device\s+use\s+(\d+)\s+for\s+"([^"]+)"\s+configured\s+for\s+Zwift\s+Protocol.*$/i;
-const zpDeviceInfo: RegExp =
-  /^\[([^\]]*)\]\s+?\[ZwiftProtocol\]\s+.*Device\s+([^:]+):\s+.*version\s+([^\s,]+).*$/i;
-const zpTimeout: RegExp =
-  /^\[([^\]]*)\]\s+?\[ZwiftProtocol\]\s+.*timeout.*device\s+([^:\s]+).*$/i;
-const zpSyncFailure: RegExp =
-  /^\[([^\]]*)\]\s+?\[ZwiftProtocol\]\s+.*sync.*fail.*device\s+([^:\s]+).*$/i;
-const zpDecryptionError: RegExp =
-  /^\[([^\]]*)\]\s+?\[ZwiftProtocol\]\s+.*decryption.*error.*device\s+([^:\s]+).*$/i;
-const zpStatusFailure: RegExp =
-  /^\[([^\]]*)\]\s+?\[ZwiftProtocol\]\s+.*status.*fail.*device\s+([^:\s]+).*$/i;
-const zpStateChange: RegExp =
-  /^\[([^\]]*)\]\s+?\[ZwiftProtocol\]\s+.*state.*change.*device\s+([^:\s]+).*from\s+([^\s]+)\s+to\s+([^\s]+).*$/i;
+// Device paired using Zwift Protocol over the network (Wi-Fi or ethernet), e.g.
+// [ts] Power: KICKR CORE 1A2B (0x1A2B3C4D) [ZP_OVER_IP]
 const zpDeviceAssignment: RegExp =
   /^\[([^\]]*)\]\s+([^:]+):\s+([^(]+)\s+\(([^)]+)\)\s+\[ZP_OVER_IP\]$/i;
 
@@ -604,54 +590,6 @@ class Expressions {
   public static companionAppConnectionAttempts: Extractor = {
     expression: companionAppConnectionAttempts,
     matchIndex: 1,
-    returnType: MatchReturnType.STRING,
-  };
-
-  public static zpProtocolLine: Extractor = {
-    expression: zpProtocolLine,
-    matchIndex: 0,
-    returnType: MatchReturnType.STRING,
-  };
-
-  public static zpBleConfig: Extractor = {
-    expression: zpBleConfig,
-    matchIndex: -1,
-    returnType: MatchReturnType.STRING,
-  };
-
-  public static zpDeviceInfo: Extractor = {
-    expression: zpDeviceInfo,
-    matchIndex: -1,
-    returnType: MatchReturnType.STRING,
-  };
-
-  public static zpTimeout: Extractor = {
-    expression: zpTimeout,
-    matchIndex: -1,
-    returnType: MatchReturnType.STRING,
-  };
-
-  public static zpSyncFailure: Extractor = {
-    expression: zpSyncFailure,
-    matchIndex: -1,
-    returnType: MatchReturnType.STRING,
-  };
-
-  public static zpDecryptionError: Extractor = {
-    expression: zpDecryptionError,
-    matchIndex: -1,
-    returnType: MatchReturnType.STRING,
-  };
-
-  public static zpStatusFailure: Extractor = {
-    expression: zpStatusFailure,
-    matchIndex: -1,
-    returnType: MatchReturnType.STRING,
-  };
-
-  public static zpStateChange: Extractor = {
-    expression: zpStateChange,
-    matchIndex: -1,
     returnType: MatchReturnType.STRING,
   };
 
