@@ -36,7 +36,7 @@ export default function getMatchSeries(
       const time: string = match[1];
       const value: number = isCounter
         ? 1
-        : parseInt(match[extractor.matchIndex], 10);
+        : parseFloat(match[extractor.matchIndex]); // not parseInt: fps is logged as 59.88
       if (time in points && isCounter) {
         points[time] = points[time] + value;
       } else {

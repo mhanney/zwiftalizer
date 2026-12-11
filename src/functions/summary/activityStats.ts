@@ -16,6 +16,14 @@ const MIN_CORRELATION_SAMPLES: number = 20;
  */
 const INVERSE_CORRELATION_THRESHOLD: number = -0.35;
 
+/**
+ * The check also needs frame rate to be at least this fraction lower in the
+ * busiest minutes than in the quietest. A frame rate held steady by vsync or
+ * a frame rate cap wobbles by a fraction of a frame, and that wobble alone
+ * can correlate with the packet rate.
+ */
+const MIN_FPS_DROP_FRACTION: number = 0.05;
+
 interface RouteFps {
   name: string;
   seconds: number;
@@ -34,6 +42,11 @@ interface FpsUdpCorrelation {
   fpsWhenBusiest: number;
   /** Average fps in the third of samples with the fewest packets. */
   fpsWhenQuietest: number;
+  /**
+   * Whether the "fps vs udp_stc" check is met: the coefficient is at or below
+   * the threshold and frame rate really is lower in the busiest minutes.
+   */
+  met: boolean;
 }
 
 /**
@@ -71,9 +84,9 @@ function fpsByRoute(activity: Pick<Activity, "routes" | "fps">): RouteFps[] {
   );
 }
 
-/** Average fps of [fps, packets] samples, rounded. */
+/** Average fps of [fps, packets] samples. */
 function averageFps(samples: [number, number][]): number {
-  return Math.round(avg(samples.map(([fps]: [number, number]) => fps)));
+  return avg(samples.map(([fps]: [number, number]) => fps));
 }
 
 type CorrelationInput = Pick<
@@ -127,12 +140,17 @@ function correlateUntil(
     (a: [number, number], b: [number, number]) => a[1] - b[1],
   );
   const third: number = Math.floor(samples.length / 3);
+  const busiest: number = averageFps(quietestFirst.slice(-third));
+  const quietest: number = averageFps(quietestFirst.slice(0, third));
   return {
     coefficient: Math.round(coefficient * 100) / 100,
     window,
     samples: samples.length,
-    fpsWhenBusiest: averageFps(quietestFirst.slice(-third)),
-    fpsWhenQuietest: averageFps(quietestFirst.slice(0, third)),
+    fpsWhenBusiest: Math.round(busiest),
+    fpsWhenQuietest: Math.round(quietest),
+    met:
+      coefficient <= INVERSE_CORRELATION_THRESHOLD &&
+      quietest - busiest >= quietest * MIN_FPS_DROP_FRACTION,
   };
 }
 
@@ -162,7 +180,7 @@ function correlateFpsWithUdp(
     activity.startTimestampMilliseconds +
       EARLY_WINDOW_MINUTES * 60 * MILLISECONDS_IN_A_SECOND,
   );
-  if (early && early.coefficient <= INVERSE_CORRELATION_THRESHOLD) {
+  if (early?.met) {
     return early;
   }
 
@@ -171,11 +189,17 @@ function correlateFpsWithUdp(
     "whole ride",
     Infinity,
   );
-  if (whole && whole.coefficient <= INVERSE_CORRELATION_THRESHOLD) {
+  if (whole?.met) {
     return whole;
   }
 
   return early ?? whole;
 }
 
-export { fpsByRoute, correlateFpsWithUdp, RouteFps, FpsUdpCorrelation };
+export {
+  fpsByRoute,
+  correlateFpsWithUdp,
+  RouteFps,
+  FpsUdpCorrelation,
+  INVERSE_CORRELATION_THRESHOLD,
+};

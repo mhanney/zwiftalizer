@@ -89,6 +89,11 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request.
   covers the pure functions. Add your own logs locally to test against real data.
 - Zwift is a trademark of Zwift, Inc. This project is not affiliated with Zwift.
 
+## Support
+
+Zwiftalizer is free. If it helped you, you can [buy me a coffee](https://buymeacoffee.com/mhanney).
+Not required, but very much appreciated.
+
 ## License
 
 - **Code** (everything except `docs/DIAGNOSTICS.txt`): [GNU AGPL-3.0](LICENSE). You can use, modify and

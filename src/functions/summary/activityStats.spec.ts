@@ -160,6 +160,68 @@ describe("correlateFpsWithUdp", () => {
     expect(result?.samples).toBe(45);
   });
 
+  it("meets the check when fps really is lower in the busiest minutes", () => {
+    const result = correlateFpsWithUdp(
+      activity(
+        20,
+        (m) => 60 - m,
+        (m) => 500 + m * 100,
+      ),
+    );
+    expect(result?.met).toBe(true);
+  });
+
+  it("does not meet the check when fps rises with packets", () => {
+    const result = correlateFpsWithUdp(
+      activity(
+        20,
+        (m) => 40 + m,
+        (m) => 500 + m * 100,
+      ),
+    );
+    expect(result?.met).toBe(false);
+  });
+
+  it("does not meet the check when a capped frame rate only wobbles", () => {
+    // vsync at 60: 59.9 in busy minutes, 60.1 in quiet ones. The wobble
+    // follows the packet rate perfectly, but it is not a frame rate drop.
+    const result = correlateFpsWithUdp(
+      activity(
+        30,
+        (m) => (m % 2 === 0 ? 59.9 : 60.1),
+        (m) => (m % 2 === 0 ? 1500 + m : 500 + m),
+      ),
+    );
+    expect(result?.coefficient).toBeLessThanOrEqual(-0.9);
+    expect(result?.fpsWhenBusiest).toBe(60);
+    expect(result?.fpsWhenQuietest).toBe(60);
+    expect(result?.met).toBe(false);
+  });
+
+  it("needs fps to be at least 5% lower in the busiest minutes", () => {
+    const at = (busyFps: number): boolean | undefined =>
+      correlateFpsWithUdp(
+        activity(
+          30,
+          (m) => (m % 2 === 0 ? busyFps : 60),
+          (m) => (m % 2 === 0 ? 1500 + m : 500 + m),
+        ),
+      )?.met;
+    expect(at(58)).toBe(false);
+    expect(at(57)).toBe(true);
+  });
+
+  it("does not fall back to a whole ride that only wobbles", () => {
+    const result = correlateFpsWithUdp(
+      activity(
+        90,
+        (m) => (m < 30 ? 60 : m % 2 === 0 ? 59.9 : 60.1),
+        (m) => (m < 30 ? 500 + (m % 3) : m % 2 === 0 ? 1500 : 500),
+      ),
+    );
+    expect(result?.met).not.toBe(true);
+  });
+
   it("gives no answer with fewer than 20 samples", () => {
     expect(
       correlateFpsWithUdp(
@@ -289,7 +351,30 @@ describe("summary lines", () => {
 
   it("includes the fps vs udp_stc correlation", () => {
     expect(summary).toMatch(
-      /- fps vs udp_stc correlation \(first 30 min\): -0\.9\d, from 20 one-minute samples; fps averaged 3\d in the busiest third of minutes and 60 in the quietest third/,
+      /- fps vs udp_stc correlation \(first 30 min\): -0\.9\d, from 20 one-minute samples; fps averaged 3\d in the busiest third of minutes and 60 in the quietest third; check met/,
+    );
+  });
+
+  it("says the check is met when fps drops as packets rise", () => {
+    expect(summary).toMatch(/in the quietest third; check met$/m);
+  });
+
+  it("says the check is not met when a capped frame rate only wobbles", () => {
+    const lines: string[] = [
+      "[10:00:00] Log Time: 10:00:00 2024-01-15",
+      "[10:00:00] GAME_LoadLevel()  worldID = 1",
+    ];
+    for (let m: number = 0; m < 25; m++) {
+      const mm: string = String(m).padStart(2, "0");
+      const busy: boolean = m % 2 === 0;
+      lines.push(`[10:${mm}:30] FPS ${busy ? 59.88 : 60.12}, 1, 2, 3`);
+      lines.push(
+        `[10:${mm}:59] NETCLIENT:[INFO] UDP metrics {StC Rx: ${busy ? 1500 : 500}, Rx error: 0, CtS Tx: 60, Tx error: 0}`,
+      );
+    }
+    lines.push("[10:25:00] x");
+    expect(summarizeReport(parseLog(lines.join("\n"), "x"))).toMatch(
+      /correlation \(first 30 min\): -1, .* fps averaged 60 in the busiest third of minutes and 60 in the quietest third; check not met: frame rate is steady, not dropping \(as with vsync or a frame rate cap\)$/m,
     );
   });
 
