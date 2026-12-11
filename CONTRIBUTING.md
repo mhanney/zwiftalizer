@@ -16,7 +16,7 @@ The project deliberately has no runtime dependencies and no server.
 
 ## Not a support forum
 
-For help with your own setup, use the [rider page](https://mhanney.github.io/zwiftalizer/) with
+For help with your own setup, use the [rider page](https://zwiftalizer.com/) with
 ChatGPT, Claude or Gemini. Issues are for bugs in the parser, the rules or the page.
 
 ## Privacy: never commit a real log
