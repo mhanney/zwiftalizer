@@ -279,10 +279,7 @@ describe("summary lines", () => {
     return lines.join("\n");
   }
 
-  const summary: string = summarizeReport(
-    parseLog(log(), "x"),
-    "https://example.com/d",
-  );
+  const summary: string = summarizeReport(parseLog(log(), "x"));
 
   it("includes fps for each route", () => {
     expect(summary).toContain(
@@ -302,7 +299,6 @@ describe("summary lines", () => {
         "[10:00:00] Log Time: 10:00:00 2024-01-15\n[10:00:00] GAME_LoadLevel()  worldID = 1\n[10:00:30] FPS 60, 1, 2, 3\n[10:05:00] x",
         "x",
       ),
-      "https://example.com/d",
     );
     expect(short).toContain("- fps vs udp_stc correlation: not enough data");
   });

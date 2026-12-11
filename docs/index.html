@@ -170,9 +170,10 @@
       </p>
       <textarea id="summary"></textarea>
       <p class="note">
-        The chatbot reads Zwiftalizer's diagnostic rules from
-        <a id="rules-link" href="DIAGNOSTICS.txt" target="_blank" rel="noopener">this page</a>.
+        The text includes the Zwiftalizer diagnostic rules that apply to your log, so it is long.
+        The steps for each fix are in linked files that the chatbot opens when it needs them.
         If it says it can't open links, try another chatbot, or turn on web search in its settings.
+        You can read <a href="DIAGNOSTICS.txt" target="_blank" rel="noopener">all the rules and fixes</a> yourself.
       </p>
     </section>
 
@@ -183,12 +184,19 @@
     </footer>
 
     <script type="module">
-      import { isZwiftLog, parseLog, summarizeReport } from "./zwiftalizer.mjs";
+      import { buildPrompt, isZwiftLog, parseLog, splitDiagnostics } from "./zwiftalizer.mjs";
 
       document.getElementById("year").textContent = String(new Date().getFullYear());
 
       const MAX_FILE_BYTES = 10 * 1024 * 1024;
-      const rulesUrl = new URL("DIAGNOSTICS.txt", location.href).href;
+      // the small files the build splits DIAGNOSTICS.txt into, linked from the pasted text
+      const rulesFilesUrl = new URL("diagnostics/", location.href).href;
+      // the rules themselves, fetched once; the ones that apply go into the pasted text
+      const rules = fetch("DIAGNOSTICS.txt").then((response) => {
+        if (!response.ok) throw new Error(`DIAGNOSTICS.txt: HTTP ${response.status}`);
+        return response.text();
+      });
+      rules.catch(() => {}); // reported when a file is dropped
       const drop = document.getElementById("drop");
       const fileInput = document.getElementById("file");
       const status = document.getElementById("status");
@@ -237,7 +245,15 @@
             showStatus("That doesn't look like a Zwift Log.txt file. Please check step 1.", true);
             return;
           }
-          summaryBox.value = summarizeReport(report, rulesUrl);
+          let sections;
+          try {
+            sections = splitDiagnostics(await rules);
+          } catch (error) {
+            console.error(error);
+            showStatus("The diagnostic rules couldn't be loaded. Check your connection, reload the page and try again.", true);
+            return;
+          }
+          summaryBox.value = buildPrompt(report, sections, rulesFilesUrl);
           showStatus(`Done: ${file.name} read successfully.`);
           result.hidden = false;
           result.scrollIntoView({ behavior: "smooth" });

@@ -153,17 +153,14 @@ function summarizeActivity(activity: Activity, index: number): string[] {
 }
 
 /**
- * Turns a parsed report into a short plain-text summary that a user can paste
- * into any chatbot, together with instructions to apply the DIAGNOSTICS.txt rules.
- * Field names match the rule triggers in DIAGNOSTICS.txt.
+ * Turns a parsed report into a short plain-text summary of the figures the
+ * rules in DIAGNOSTICS.txt are checked against. Field names match the rule
+ * triggers. buildPrompt puts it into the text a rider pastes into a chatbot.
  *
  * The player ID and email address are left out. Device names are included as
  * logged, so they can contain a person's name (e.g. "Jane's Apple Watch").
  */
-export function summarizeReport(
-  report: Report,
-  diagnosticsUrl: string,
-): string {
+export function summarizeReport(report: Report): string {
   const { system, session } = report;
 
   // worldId 0 is the menu, not a ride
@@ -173,8 +170,6 @@ export function summarizeReport(
   const shown: Activity[] = rides.slice(-MAX_ACTIVITIES);
 
   const lines: string[] = [
-    `Please diagnose my Zwift setup. Below is a summary of my Zwift log, produced by the Zwiftalizer parser. Read the diagnostic rules at ${diagnosticsUrl} and check every rule against this summary. Tell me, in plain language for a non-technical person, which problems apply to my setup and what to fix first. If you cannot open the link, say so rather than guessing.`,
-    "",
     "## System",
     `- platform: ${tidy(system.platformName)}`,
     `- cpu: ${tidy(system.cpuVendor)} ${tidy(system.cpuName)}`,
