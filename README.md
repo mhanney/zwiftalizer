@@ -1,0 +1,82 @@
+# zwiftalizer-parser
+
+The Zwift `Log.txt` parser that powered Zwiftalizer (2016–2026), written in TypeScript.
+
+## What it extracts
+
+- Session: platform, start/end time, duration
+- System: CPU, GPU, RAM, OpenGL/driver, graphics profile, resolution
+- Graphics: FPS time series
+- ANT+: paired devices, Rx Fail counts per channel, disconnects, FE-C transfer failures
+- Bluetooth: devices (native, companion app, LAN/Direct Connect), disconnects, FTMS resends and trainer resets
+- Zwift Play controllers: devices and errors
+- Network: UDP metrics, latency threshold tests, world clock offsets
+- Activities: start/end times and worlds
+
+`src/functions/extractor/expressions.ts` is the most reusable part. It holds the regexes and
+covers log format changes from 2016 to 2026, including the older `ANT  :` / `BLE  :` line
+prefixes and the newer `[ANT]` / `[BLE]` ones.
+
+## For riders
+
+Open the Zwiftalizer page, drag in your `Log.txt`, copy the summary and paste it into ChatGPT,
+Claude or Gemini. The page explains where to find the log. Nothing is uploaded: the log is read in the
+browser, and the summary leaves out your name, email address and player ID.
+
+The page is `docs/index.html`, served by GitHub Pages (Settings → Pages → Deploy from a branch →
+`main` / `docs`).
+
+## For developers
+
+```sh
+npm install
+npm run build
+```
+
+| Output | What it is |
+|---|---|
+| `dist/zwiftalizer.mjs` | The whole parser as one JavaScript file with no dependencies. Works in browsers, Node, Deno, Bun. |
+| `dist/zwiftalizer-cli.mjs` | Command line: `node dist/zwiftalizer-cli.mjs Log.txt > report.json` |
+| `docs/` | The rider page, plus copies of `zwiftalizer.mjs` and `DIAGNOSTICS.md` for it to use. Committed so GitHub Pages can serve it without a build step. |
+
+```js
+import { parseLog, summarizeReport } from "./zwiftalizer.mjs";
+
+const report = parseLog(logText, "some-id");          // full report (large)
+const text = summarizeReport(report, diagnosticsUrl); // short paste-ready summary
+```
+
+Times are the log's own local wall-clock times (Zwift writes no time zone). Numeric timestamps
+encode that wall-clock time as if it were UTC, so format them with UTC methods
+(`new Date(ms).toISOString()`, `getUTCHours()`) to show exactly what the log shows.
+Date strings such as `session.startDateTime` have no zone suffix.
+
+The parser is plain string processing with no Node-specific code. For large logs in a browser,
+call `parseLog` from a Web Worker so the page stays responsive.
+
+To try the page locally: `npm run build && python3 -m http.server -d docs`, then open
+http://localhost:8000.
+
+## Development
+
+```sh
+npm test
+npm run typecheck
+npm run lint
+```
+
+## Notes
+
+- Tests that depended on real user logs were removed for privacy, so the remaining suite only
+  covers the pure functions. Add your own logs locally to test against real data.
+- Zwift is a trademark of Zwift, Inc. This project is not affiliated with Zwift.
+
+## License
+
+- **Code** (everything except `DIAGNOSTICS.md`): [GNU AGPL-3.0](LICENSE). You can use, modify and
+  redistribute it, including commercially, but if you distribute it or run a modified version as a
+  network service, you must publish your full source under the same licence.
+- **`DIAGNOSTICS.md`**: [CC BY-SA 4.0](LICENSE-DOCS). Share and adapt with credit; adaptations must
+  use the same licence.
+
+Copyright © 2016–2026 Mike Hanney.
