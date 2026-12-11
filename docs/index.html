@@ -1,6 +1,95 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <!--
+      Google Analytics: page views only; the log never leaves the browser.
+      Visitors in a European time zone are asked first (banner at the end of the page), and
+      Google's consent mode denies analytics cookies for EU/EEA, UK and Swiss visitors until
+      they accept, in case the time zone misses someone. Anyone can decline from the footer.
+    -->
+    <script>
+      const GA_ID = "G-6JJE44PKJE";
+      const CONSENT_KEY = "zwiftalizer-analytics-consent";
+      const EU_UK_REGIONS = [
+        "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT",
+        "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "IS", "LI", "NO",
+        "GB", "CH",
+      ];
+      const EUROPEAN_ATLANTIC_ZONES = [
+        "Atlantic/Azores", "Atlantic/Canary", "Atlantic/Faroe", "Atlantic/Madeira", "Atlantic/Reykjavik",
+      ];
+
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+
+      function readConsent() {
+        try {
+          return localStorage.getItem(CONSENT_KEY);
+        } catch {
+          return null; // storage blocked: ask every visit
+        }
+      }
+
+      function saveConsent(value) {
+        try {
+          localStorage.setItem(CONSENT_KEY, value);
+        } catch {
+          // storage blocked: the choice lasts for this visit only
+        }
+      }
+
+      const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+      const needsConsent = timeZone.startsWith("Europe/") || EUROPEAN_ATLANTIC_ZONES.includes(timeZone);
+
+      // no ads, ever; analytics on by default except where consent is required
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "granted",
+      });
+      gtag("consent", "default", { analytics_storage: "denied", region: EU_UK_REGIONS });
+
+      let analyticsLoaded = false;
+      function loadAnalytics() {
+        if (analyticsLoaded) return;
+        analyticsLoaded = true;
+        gtag("js", new Date());
+        gtag("config", GA_ID);
+        const script = document.createElement("script");
+        script.async = true;
+        script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
+        document.head.appendChild(script);
+      }
+
+      function grantAnalytics() {
+        saveConsent("granted");
+        gtag("consent", "update", { analytics_storage: "granted" });
+        loadAnalytics();
+      }
+
+      function declineAnalytics() {
+        saveConsent("denied");
+        gtag("consent", "update", { analytics_storage: "denied" });
+        // remove any Google Analytics cookies set before the visitor declined
+        for (const cookie of document.cookie.split(";")) {
+          const name = cookie.split("=")[0].trim();
+          if (!name.startsWith("_ga")) continue;
+          for (const domain of ["", `; domain=.${location.hostname}`]) {
+            document.cookie = `${name}=; Max-Age=0; path=/${domain}`;
+          }
+        }
+      }
+
+      const savedConsent = readConsent();
+      if (savedConsent === "granted") {
+        grantAnalytics();
+      } else if (savedConsent !== "denied" && !needsConsent) {
+        loadAnalytics();
+      }
+    </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Zwiftalizer: diagnose your Zwift setup with ChatGPT, Claude or Gemini</title>
@@ -84,6 +173,28 @@
       }
       .row { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
       .note { color: var(--muted); font-size: 0.9em; }
+      #consent {
+        position: fixed;
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 16px 20px;
+        background: #fff;
+        border: 1px solid #c7c7cc;
+        border-radius: 14px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      }
+      #consent p { margin: 0; }
+      .link-button {
+        padding: 0;
+        background: none;
+        color: inherit;
+        font-weight: inherit;
+        text-decoration: underline;
+        cursor: pointer;
+      }
       footer { margin-top: 48px; color: var(--muted); font-size: 0.85em; }
     </style>
   </head>
@@ -189,7 +300,37 @@
       Zwiftalizer © 2015–<span id="year">2026</span> Mike Hanney.
       <a href="https://github.com/mhanney/zwiftalizer" target="_blank" rel="noopener">Source code</a>. Free and open source: code <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0</a>, diagnostics <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.
       Zwift is a trademark of Zwift, Inc. This site is not affiliated with Zwift.
+      This page uses Google Analytics to count visits; your log file is never sent to it.
+      <button type="button" class="link-button" id="consent-open">Change analytics choice</button>
     </footer>
+
+    <div id="consent" role="dialog" aria-labelledby="consent-title" hidden>
+      <p>
+        <strong id="consent-title">Can we count your visit?</strong>
+        This page uses Google Analytics, which sets cookies, to see how many riders use it.
+        Your log file is never sent to Google. If you decline, everything on this page still works.
+      </p>
+      <div class="row">
+        <button type="button" id="consent-accept">Accept</button>
+        <button type="button" class="secondary" id="consent-decline">Decline</button>
+      </div>
+    </div>
+
+    <script>
+      const consentBanner = document.getElementById("consent");
+      consentBanner.hidden = !needsConsent || savedConsent !== null;
+      document.getElementById("consent-accept").addEventListener("click", () => {
+        grantAnalytics();
+        consentBanner.hidden = true;
+      });
+      document.getElementById("consent-decline").addEventListener("click", () => {
+        declineAnalytics();
+        consentBanner.hidden = true;
+      });
+      document.getElementById("consent-open").addEventListener("click", () => {
+        consentBanner.hidden = false;
+      });
+    </script>
 
     <script type="module">
       import { buildPrompt, isZwiftLog, parseLog, splitDiagnostics } from "./zwiftalizer.mjs";
