@@ -11,7 +11,6 @@ function parseFps(input: string[]): Fps {
     pc1: NaN,
     stdev: NaN,
     samples: 0,
-    vsync: false,
     columns: ["time", "fps"],
     points: [],
   };
@@ -30,8 +29,6 @@ function parseFps(input: string[]): Fps {
     : Math.round(fpsStats.percentile(1));
   fps.stdev = isNaN(fpsStats.stdev) ? NaN : Math.round(fpsStats.stdev);
   fps.samples = fps.points.length;
-
-  fps.vsync = false;
 
   return fps;
 }

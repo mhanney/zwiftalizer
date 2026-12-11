@@ -5,12 +5,19 @@ import getMatch from "../extractor/getMatch";
 import {
   MILLISECONDS_IN_A_DAY,
   formatUtcDate,
+  parseHms,
   parseUtc,
   startOfUtcDay,
 } from "../format/utcTime";
 
 const FULL_DATE_TIME: RegExp =
   /^(\d{4}-\d{1,2}-\d{1,2})[ T](\d{1,2}:\d{2}:\d{2})(?:\.\d+)?$/;
+
+/**
+ * A time of day that goes backwards by no more than this is a clock adjustment
+ * (NTP correction, end of daylight saving), not a new day.
+ */
+const MAX_CLOCK_STEP_BACK_SECONDS: number = 3600;
 
 interface TimeEntry {
   dateTime: string | undefined;
@@ -46,8 +53,9 @@ export default function epochify(str: string): string[] {
     Number.isNaN(startMs) ? Date.now() : startMs,
   );
 
-  // keep track of what the hour is so that we know when to add 24 hours to the day
-  let lastHour: number | undefined = undefined;
+  // latest time of day seen on the current day, in seconds, so that we know
+  // when to add 24 hours to the day
+  let lastSecondsOfDay: number | undefined = undefined;
 
   let logDayFormatted: string = formatUtcDate(logDay);
 
@@ -76,22 +84,29 @@ export default function epochify(str: string): string[] {
     } else {
       time = zeroPad(stamp);
 
-      const hour: number = parseInt(time.substring(0, time.indexOf(":")));
+      const hms: ReturnType<typeof parseHms> = parseHms(time);
 
-      if (!lastHour) {
-        lastHour = hour;
-      }
+      if (hms) {
+        const secondsOfDay: number =
+          hms.hours * 3600 + hms.minutes * 60 + hms.seconds;
 
-      if (hour > lastHour) {
-        lastHour = hour;
-      }
-
-      // assuming the log is in time ascending, if the next hour is less than
-      // the previous then we have gone into a new day
-      if (hour < lastHour) {
-        lastHour = hour;
-        logDay = logDay + MILLISECONDS_IN_A_DAY;
-        logDayFormatted = formatUtcDate(logDay);
+        if (
+          lastSecondsOfDay === undefined ||
+          secondsOfDay >= lastSecondsOfDay
+        ) {
+          lastSecondsOfDay = secondsOfDay;
+        } else if (
+          lastSecondsOfDay - secondsOfDay >
+          MAX_CLOCK_STEP_BACK_SECONDS
+        ) {
+          // assuming the log is in time ascending, a time of day well before
+          // the previous one means we have gone into a new day
+          lastSecondsOfDay = secondsOfDay;
+          logDay = logDay + MILLISECONDS_IN_A_DAY;
+          logDayFormatted = formatUtcDate(logDay);
+        }
+        // otherwise the clock stepped back a little: same day. The line is
+        // dropped below because it is earlier than the previous one.
       }
 
       date = logDayFormatted;

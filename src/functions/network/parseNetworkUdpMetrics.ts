@@ -2,6 +2,7 @@ import { NetworkMetricsUdp } from "../../types/networkMetricsUdp";
 import { UdpDataSeries } from "../../types/udpDataSeries";
 import { Expressions } from "../extractor/expressions";
 import { calculateColumnStats } from "../utils/arrayStats";
+import { parseLooseJson } from "../utils/parseLooseJson";
 
 function parseNetworkUdpMetrics(input: string[]): UdpDataSeries {
   const dataSeries: UdpDataSeries = {
@@ -24,22 +25,19 @@ function parseNetworkUdpMetrics(input: string[]): UdpDataSeries {
     if (matches !== null) {
       const timestamp: number = parseInt(matches[1], 10);
       const jsonString: string = matches[2];
-      const nearestMinute: number = Math.round(timestamp / 60) * 60;
-      const jsonStringClean: string = jsonString
-        .toLowerCase()
-        .replace(/\s/g, "")
-        // eslint-disable-next-line quotes
-        .replace(/([a-z]+):/g, '"$1":');
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const metric: NetworkMetricsUdp = JSON.parse(jsonStringClean);
+      const metric: NetworkMetricsUdp | undefined =
+        parseLooseJson<NetworkMetricsUdp>(jsonString);
 
-      dataSeries.points.push([
-        nearestMinute,
-        metric.stcrx,
-        metric.rxerror,
-        metric.ctstx,
-        metric.txerror,
-      ]);
+      // skip malformed lines
+      if (metric !== undefined) {
+        dataSeries.points.push([
+          timestamp,
+          metric.stcrx,
+          metric.rxerror,
+          metric.ctstx,
+          metric.txerror,
+        ]);
+      }
     }
     i = i + 1;
   }

@@ -163,9 +163,12 @@
         </li>
       </ol>
       <p class="note">
-        This is what you'll paste. Your name, email address and Zwift player ID are not included.
+        This is what you'll paste. Your email address and Zwift player ID are not included.
+        The names of your devices are included exactly as they appear in your log, so if one
+        is named after you (for example "Jane's Apple Watch"), you can edit it in the box
+        below before you copy.
       </p>
-      <textarea id="summary" readonly></textarea>
+      <textarea id="summary"></textarea>
       <p class="note">
         The chatbot reads Zwiftalizer's diagnostic rules from
         <a id="rules-link" href="DIAGNOSTICS.txt" target="_blank" rel="noopener">this page</a>.
@@ -180,7 +183,7 @@
     </footer>
 
     <script type="module">
-      import { parseLog, summarizeReport } from "./zwiftalizer.mjs";
+      import { isZwiftLog, parseLog, summarizeReport } from "./zwiftalizer.mjs";
 
       document.getElementById("year").textContent = String(new Date().getFullYear());
 
@@ -230,7 +233,7 @@
         await new Promise((resolve) => setTimeout(resolve, 30));
         try {
           const report = parseLog(await file.text(), file.name);
-          if (!report.session.gameVersion && report.activities.length === 0) {
+          if (!isZwiftLog(report)) {
             showStatus("That doesn't look like a Zwift Log.txt file. Please check step 1.", true);
             return;
           }

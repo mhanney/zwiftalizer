@@ -27,7 +27,11 @@ describe("toHoursMinutesSeconds", () => {
 
   it("Should return 24 hours", (done) => {
     const result: string | undefined = toHoursMinutesSeconds(86400);
-    expect(result).toBe("00:00:00");
+    expect(result).toBe("24:00:00");
     done();
+  });
+
+  it("Should not wrap durations longer than a day", () => {
+    expect(toHoursMinutesSeconds(30 * 3600 + 61)).toBe("30:01:01");
   });
 });
