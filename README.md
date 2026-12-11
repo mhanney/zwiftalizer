@@ -1,6 +1,6 @@
 # zwiftalizer-parser
 
-The Zwift `Log.txt` parser that powered Zwiftalizer (2016–2026), written in TypeScript.
+The Zwift `Log.txt` parser that powered Zwiftalizer (2016–2026), written in TypeScript. Riders can use it at [zwiftalizer.com](https://zwiftalizer.com/).
 
 ## What it extracts
 
@@ -20,7 +20,7 @@ prefixes and the newer `[ANT]` / `[BLE]` ones.
 
 ## For riders
 
-Open the Zwiftalizer page, drag in your `Log.txt`, copy the summary and paste it into ChatGPT,
+Open [zwiftalizer.com](https://zwiftalizer.com/), drag in your `Log.txt`, click **Copy prompt** and paste it into ChatGPT,
 Claude or Gemini. The page explains where to find the log. Nothing is uploaded: the log is read in the
 browser, and the summary leaves out your email address and player ID. Device names are included
 as they appear in the log, so a device named after its owner (e.g. "Jane's Apple Watch") will
