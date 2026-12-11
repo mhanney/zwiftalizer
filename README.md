@@ -21,10 +21,13 @@ prefixes and the newer `[ANT]` / `[BLE]` ones.
 
 Open the Zwiftalizer page, drag in your `Log.txt`, copy the summary and paste it into ChatGPT,
 Claude or Gemini. The page explains where to find the log. Nothing is uploaded: the log is read in the
-browser, and the summary leaves out your name, email address and player ID.
+browser, and the summary leaves out your email address and player ID. Device names are included
+as they appear in the log, so a device named after its owner (e.g. "Jane's Apple Watch") will
+show that name; the summary can be edited on the page before copying.
 
-The page is `docs/index.html`, served by GitHub Pages (Settings → Pages → Deploy from a branch →
-`main` / `docs`).
+The page is `docs/index.html`. On every push to `main`, GitHub Actions builds the parser from
+`src/` and deploys `docs/` to GitHub Pages (Settings → Pages → Source: GitHub Actions). The built
+bundle is never committed, so the code the page runs always matches the source in this repository.
 
 ## For developers
 
@@ -37,7 +40,7 @@ npm run build
 |---|---|
 | `dist/zwiftalizer.mjs` | The whole parser as one JavaScript file with no dependencies. Works in browsers, Node, Deno, Bun. |
 | `dist/zwiftalizer-cli.mjs` | Command line: `node dist/zwiftalizer-cli.mjs Log.txt > report.json` |
-| `docs/` | The rider page, a copy of `zwiftalizer.mjs` for it to use, and `DIAGNOSTICS.txt`, the diagnostic rules (markdown, saved as `.txt` because chatbots such as Gemini won't read `text/markdown` URLs). Committed so GitHub Pages can serve it without a build step. |
+| `docs/` | The rider page and `DIAGNOSTICS.txt`, the diagnostic rules (markdown, saved as `.txt` because chatbots such as Gemini won't read `text/markdown` URLs). The build copies `zwiftalizer.mjs` here for the page to use; that copy is ignored by git. |
 
 ```js
 import { parseLog, summarizeReport } from "./zwiftalizer.mjs";
@@ -45,6 +48,9 @@ import { parseLog, summarizeReport } from "./zwiftalizer.mjs";
 const report = parseLog(logText, "some-id");          // full report (large)
 const text = summarizeReport(report, diagnosticsUrl); // short paste-ready summary
 ```
+
+The full report (and so the CLI's JSON output) includes `session.emailAddress` and
+`session.playerId` from the log. Remove them before sharing a report. The summary omits both.
 
 Times are the log's own local wall-clock times (Zwift writes no time zone). Numeric timestamps
 encode that wall-clock time as if it were UTC, so format them with UTC methods

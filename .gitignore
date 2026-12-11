@@ -1,4 +1,6 @@
 node_modules/
 dist/
+# built from src/ by CI and deployed to GitHub Pages; never committed
+docs/zwiftalizer.mjs
 coverage/
 .DS_Store
