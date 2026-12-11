@@ -168,20 +168,24 @@
       <textarea id="summary" readonly></textarea>
       <p class="note">
         The chatbot reads Zwiftalizer's diagnostic rules from
-        <a id="rules-link" href="DIAGNOSTICS.md" target="_blank" rel="noopener">this page</a>.
+        <a id="rules-link" href="DIAGNOSTICS.txt" target="_blank" rel="noopener">this page</a>.
         If it says it can't open links, try another chatbot, or turn on web search in its settings.
       </p>
     </section>
 
     <footer>
-      Zwiftalizer, 2016–2026, by Mike Hanney. Free and open source: code <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0</a>, diagnostics <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+      Zwiftalizer © 2015–<span id="year">2026</span> Mike Hanney.
+      <a href="https://github.com/mhanney/zwiftalizer" target="_blank" rel="noopener">Source code</a>. Free and open source: code <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0</a>, diagnostics <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.
       Zwift is a trademark of Zwift, Inc. This site is not affiliated with Zwift.
     </footer>
 
     <script type="module">
       import { parseLog, summarizeReport } from "./zwiftalizer.mjs";
 
-      const rulesUrl = new URL("DIAGNOSTICS.md", location.href).href;
+      document.getElementById("year").textContent = String(new Date().getFullYear());
+
+      const MAX_FILE_BYTES = 10 * 1024 * 1024;
+      const rulesUrl = new URL("DIAGNOSTICS.txt", location.href).href;
       const drop = document.getElementById("drop");
       const fileInput = document.getElementById("file");
       const status = document.getElementById("status");
@@ -213,6 +217,14 @@
       async function handleFile(file) {
         if (!file) return;
         result.hidden = true;
+        if (file.size >= MAX_FILE_BYTES) {
+          showStatus(
+            `${file.name} is too big (${(file.size / 1024 / 1024).toFixed(1)} MB). ` +
+              "A Zwift Log.txt is usually much smaller than 10 MB. Please check step 1.",
+            true,
+          );
+          return;
+        }
         showStatus(`Reading ${file.name}…`);
         // let the browser show the message before the (synchronous) parse starts
         await new Promise((resolve) => setTimeout(resolve, 30));

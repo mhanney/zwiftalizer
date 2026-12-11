@@ -6,7 +6,7 @@ import { DevicePairing } from "../../types/devicePairing";
 /** Activities beyond this many (most recent kept) are omitted to keep the summary short. */
 const MAX_ACTIVITIES: number = 10;
 
-/** UDP disconnects this long or longer make other riders disappear (see DIAGNOSTICS.md). */
+/** UDP disconnects this long or longer make other riders disappear (see DIAGNOSTICS.txt). */
 const LONG_UDP_DISCONNECT_SECONDS: number = 6;
 
 function tidy(s: string | undefined): string {
@@ -128,8 +128,8 @@ function summarizeActivity(activity: Activity, index: number): string[] {
 
 /**
  * Turns a parsed report into a short plain-text summary that a user can paste
- * into any chatbot, together with instructions to apply the DIAGNOSTICS.md rules.
- * Field names match the rule triggers in DIAGNOSTICS.md.
+ * into any chatbot, together with instructions to apply the DIAGNOSTICS.txt rules.
+ * Field names match the rule triggers in DIAGNOSTICS.txt.
  *
  * Personal data (player ID, email address) is left out.
  */

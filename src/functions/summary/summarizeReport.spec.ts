@@ -3,7 +3,7 @@ import { Report } from "../../types/report";
 import { Activity } from "../../types/activity";
 import { PlatformType } from "../../types/platforms";
 
-const URL: string = "https://example.com/DIAGNOSTICS.md";
+const URL: string = "https://example.com/DIAGNOSTICS.txt";
 
 function series(points: [number, number][] = []): {
   columns: string[];

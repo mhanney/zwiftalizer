@@ -37,7 +37,7 @@ npm run build
 |---|---|
 | `dist/zwiftalizer.mjs` | The whole parser as one JavaScript file with no dependencies. Works in browsers, Node, Deno, Bun. |
 | `dist/zwiftalizer-cli.mjs` | Command line: `node dist/zwiftalizer-cli.mjs Log.txt > report.json` |
-| `docs/` | The rider page, plus copies of `zwiftalizer.mjs` and `DIAGNOSTICS.md` for it to use. Committed so GitHub Pages can serve it without a build step. |
+| `docs/` | The rider page, a copy of `zwiftalizer.mjs` for it to use, and `DIAGNOSTICS.txt`, the diagnostic rules (markdown, saved as `.txt` because chatbots such as Gemini won't read `text/markdown` URLs). Committed so GitHub Pages can serve it without a build step. |
 
 ```js
 import { parseLog, summarizeReport } from "./zwiftalizer.mjs";
@@ -65,6 +65,8 @@ npm run typecheck
 npm run lint
 ```
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request.
+
 ## Notes
 
 - Tests that depended on real user logs were removed for privacy, so the remaining suite only
@@ -73,10 +75,10 @@ npm run lint
 
 ## License
 
-- **Code** (everything except `DIAGNOSTICS.md`): [GNU AGPL-3.0](LICENSE). You can use, modify and
+- **Code** (everything except `docs/DIAGNOSTICS.txt`): [GNU AGPL-3.0](LICENSE). You can use, modify and
   redistribute it, including commercially, but if you distribute it or run a modified version as a
   network service, you must publish your full source under the same licence.
-- **`DIAGNOSTICS.md`**: [CC BY-SA 4.0](LICENSE-DOCS). Share and adapt with credit; adaptations must
+- **[`docs/DIAGNOSTICS.txt`](docs/DIAGNOSTICS.txt)**: [CC BY-SA 4.0](LICENSE-DOCS). Share and adapt with credit; adaptations must
   use the same licence.
 
-Copyright © 2016–2026 Mike Hanney.
+Copyright © 2015–2026 Mike Hanney.

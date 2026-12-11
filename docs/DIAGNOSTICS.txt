@@ -14,7 +14,7 @@ file, and ask it to check each rule's trigger against the log and recommend fixe
 Thresholds reflect Zwift and hardware as of 2026. Log formats and hardware move on; the radio,
 USB and network fundamentals don't.
 
-Copyright © 2016–2026 Mike Hanney. Licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/): share and adapt with credit; adaptations must use the same licence.
+Copyright © 2015–2026 Mike Hanney. Licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/): share and adapt with credit; adaptations must use the same licence.
 
 43 rules · 69 fixes
 
