@@ -1,0 +1,139 @@
+import { MILLISECONDS_IN_A_SECOND } from "../../constants";
+import { Activity } from "../../types/activity";
+import { RouteSegment } from "../../types/routeSegment";
+import { timeByRoute } from "../activity/parseRoutes";
+import { avg, correlation, percentile } from "../utils/arrayStats";
+
+/** The correlation is measured over this much of the start of the activity. */
+const CORRELATION_WINDOW_MINUTES: number = 30;
+
+/** Fewer samples than this is too few for the correlation to mean anything. */
+const MIN_CORRELATION_SAMPLES: number = 10;
+
+interface RouteFps {
+  name: string;
+  seconds: number;
+  fpsAvg: number | undefined;
+  fpsPc1: number | undefined;
+  samples: number;
+}
+
+interface FpsUdpCorrelation {
+  /** Pearson coefficient, -1 to 1. Negative: fps falls as packets rise. */
+  coefficient: number;
+  samples: number;
+  /** Average fps in the third of samples with the most packets. */
+  fpsWhenBusiest: number;
+  /** Average fps in the third of samples with the fewest packets. */
+  fpsWhenQuietest: number;
+}
+
+/**
+ * Frame rate on each route of an activity, longest route first, so that a
+ * demanding route stands out from the others ridden in the same activity.
+ */
+function fpsByRoute(activity: Pick<Activity, "routes" | "fps">): RouteFps[] {
+  const fpsPoints: [number, number][] = activity.fps?.points ?? [];
+
+  return timeByRoute(activity.routes).map(
+    ([name, seconds]: [string, number]) => {
+      const segments: RouteSegment[] = activity.routes.filter(
+        (segment: RouteSegment) => segment.name === name,
+      );
+      const values: number[] = fpsPoints
+        .filter(([time]: [number, number]) =>
+          segments.some(
+            (segment: RouteSegment) =>
+              time >= segment.startTimestampMilliseconds &&
+              time <
+                segment.startTimestampMilliseconds +
+                  segment.durationSeconds * MILLISECONDS_IN_A_SECOND,
+          ),
+        )
+        .map(([, fps]: [number, number]) => fps);
+
+      return {
+        name,
+        seconds,
+        fpsAvg: values.length ? Math.round(avg(values)) : undefined,
+        fpsPc1: values.length ? Math.round(percentile(values, 1)) : undefined,
+        samples: values.length,
+      };
+    },
+  );
+}
+
+/** Average fps of [fps, packets] samples, rounded. */
+function averageFps(samples: [number, number][]): number {
+  return Math.round(avg(samples.map(([fps]: [number, number]) => fps)));
+}
+
+/**
+ * How closely frame rate follows the rate of server-to-client UDP packets,
+ * which rises with the number of riders nearby. This is the "fps vs udp_stc"
+ * correlation check in DIAGNOSTICS.txt: a clearly negative coefficient means
+ * frame rate drops when more riders are around, which points at the CPU.
+ *
+ * Zwift logs UDP metrics about once a minute and fps every few seconds, so
+ * each sample pairs one UDP metrics line with the average fps since the
+ * previous one. Only the first 30 minutes are used: that is where a bunch
+ * start shows, before a long ride dilutes it.
+ *
+ * Returns undefined when there are too few samples, or fps or the packet rate
+ * never changes.
+ */
+function correlateFpsWithUdp(
+  activity: Pick<
+    Activity,
+    "startTimestampMilliseconds" | "fps" | "networkMetricsUdp"
+  >,
+): FpsUdpCorrelation | undefined {
+  const fpsPoints: [number, number][] = activity.fps?.points ?? [];
+  const udpPoints: number[][] = activity.networkMetricsUdp?.points ?? [];
+  const windowEnd: number =
+    activity.startTimestampMilliseconds +
+    CORRELATION_WINDOW_MINUTES * 60 * MILLISECONDS_IN_A_SECOND;
+
+  // [average fps, server-to-client packets] for each UDP metrics line
+  const samples: [number, number][] = [];
+  let from: number = activity.startTimestampMilliseconds;
+
+  for (const [time, stc] of udpPoints) {
+    if (time > windowEnd) {
+      break;
+    }
+    const since: number = from;
+    const fps: number[] = fpsPoints
+      .filter(([t]: [number, number]) => t > since && t <= time)
+      .map(([, value]: [number, number]) => value);
+    if (fps.length > 0) {
+      samples.push([avg(fps), stc]);
+    }
+    from = time;
+  }
+
+  if (samples.length < MIN_CORRELATION_SAMPLES) {
+    return undefined;
+  }
+
+  const coefficient: number = correlation(
+    samples.map(([fps]: [number, number]) => fps),
+    samples.map(([, stc]: [number, number]) => stc),
+  );
+  if (Number.isNaN(coefficient)) {
+    return undefined;
+  }
+
+  const quietestFirst: [number, number][] = [...samples].sort(
+    (a: [number, number], b: [number, number]) => a[1] - b[1],
+  );
+  const third: number = Math.floor(samples.length / 3);
+  return {
+    coefficient: Math.round(coefficient * 100) / 100,
+    samples: samples.length,
+    fpsWhenBusiest: averageFps(quietestFirst.slice(-third)),
+    fpsWhenQuietest: averageFps(quietestFirst.slice(0, third)),
+  };
+}
+
+export { fpsByRoute, correlateFpsWithUdp, RouteFps, FpsUdpCorrelation };

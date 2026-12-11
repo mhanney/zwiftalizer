@@ -93,6 +93,24 @@ function stdev(values: number[]): number {
 }
 
 /**
+ * Pearson correlation coefficient of two equally long lists, from -1 to 1.
+ * NaN if they are empty or either never varies.
+ */
+function correlation(x: number[], y: number[]): number {
+  const meanX: number = avg(x);
+  const meanY: number = avg(y);
+  let sumXY: number = 0;
+  let sumXX: number = 0;
+  let sumYY: number = 0;
+  for (let i: number = 0; i < x.length; i++) {
+    sumXY += (x[i] - meanX) * (y[i] - meanY);
+    sumXX += (x[i] - meanX) ** 2;
+    sumYY += (y[i] - meanY) ** 2;
+  }
+  return sumXX === 0 || sumYY === 0 ? NaN : sumXY / Math.sqrt(sumXX * sumYY);
+}
+
+/**
  * Calculate statistics for a specific column in a data points array
  */
 function calculateColumnStats(
@@ -117,5 +135,6 @@ export {
   avg,
   percentile,
   stdev,
+  correlation,
   calculateColumnStats,
 };
