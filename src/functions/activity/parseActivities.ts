@@ -1,5 +1,5 @@
 import { formatUtcDateTime } from "../format/utcTime";
-import { MILLISECONDS_IN_A_SECOND } from "../../constants";
+import { MILLISECONDS_IN_A_SECOND, UNKNOWN } from "../../constants";
 import { Activity } from "../../types/activity";
 import { EntryType } from "../../types/entryType";
 import { Expressions } from "../extractor/expressions";
@@ -8,6 +8,15 @@ import getMatch from "../extractor/getMatch";
 import humanizeDuration from "../format/humanizeDuration";
 import toHoursMinutesSeconds from "../format/toHoursMinutesSeconds";
 import mapEntries from "../prep/mapEntries";
+
+/** First (or, in reverse, last) "Setting Route:" entry; undefined if there is none. */
+function findRoute(
+  entries: string[],
+  reverse: boolean = false,
+): string | undefined {
+  const route: string = getMatch(entries, Expressions.route, reverse) as string;
+  return route === UNKNOWN ? undefined : route;
+}
 
 function parseActivities(
   input: string[],
@@ -129,7 +138,8 @@ function parseActivities(
   activities.forEach((activity: Activity, k: number) => {
     let durationSeconds: number = 0;
     if (previousActivity !== undefined) {
-      previousActivity.logEndLineIndex = activity.logStartLineIndex - 1;
+      // exclusive: the previous activity ends where this one starts
+      previousActivity.logEndLineIndex = activity.logStartLineIndex;
       durationSeconds =
         (activity.startTimestampMilliseconds -
           previousActivity.startTimestampMilliseconds) /
@@ -189,10 +199,9 @@ function parseActivities(
 
     // scan forward looking for set route entry
     if (routeSetInEvent !== undefined || routeSetInDropInDialog !== undefined) {
-      activity.route = getMatch(
+      activity.route = findRoute(
         mappedEntries.get(EntryType.OTHER) as string[],
-        Expressions.route,
-      ) as string;
+      );
     }
 
     if (activity.route === undefined && previousActivity !== undefined) {
@@ -204,18 +213,18 @@ function parseActivities(
         mapEntries(previousLogSlice);
       // get the route by looking backwards to the previous activity
       // because chosing a route happens before loading the world for that route
-      activity.route = getMatch(
+      activity.route = findRoute(
         mappedEntries.get(EntryType.OTHER) as string[],
-        Expressions.route,
         true,
-      ) as string;
+      );
     }
 
     activity.startTime = formatUtcDateTime(activity.startTimestampMilliseconds);
     activity.endTime = formatUtcDateTime(activity.endTimestampMilliseconds);
-    activity.humanizedDuration = humanizeDuration(
-      toHoursMinutesSeconds(activity.durationSeconds),
+    activity.durationFormatted = toHoursMinutesSeconds(
+      activity.durationSeconds,
     );
+    activity.humanizedDuration = humanizeDuration(activity.durationFormatted);
 
     previousActivity = activity;
   });

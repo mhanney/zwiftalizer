@@ -25,8 +25,13 @@ function parseRxFails(
     `${channelId}`,
   );
 
-  const totalPoints: number = rxFails.points.length;
+  // each point is [second, failures in that second]
+  const totalFailures: number = rxFails.points.reduce(
+    (sum: number, point: [number, number]) => sum + point[1],
+    0,
+  );
 
+  // number of seconds that had at least one failure
   rxFails.samples = rxFails.points.length;
 
   // if the device is basic, the expected data rate is 2 hz, not 4 hz
@@ -34,7 +39,7 @@ function parseRxFails(
   const totalPointsPossible: number = FOUR_HZ * axisSeconds.length;
 
   rxFails.failureRate =
-    Math.round(totalPoints / totalPointsPossible / 0.0001) / 100;
+    Math.round(totalFailures / totalPointsPossible / 0.0001) / 100;
 
   return rxFails;
 }

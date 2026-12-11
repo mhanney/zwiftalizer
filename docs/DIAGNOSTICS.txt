@@ -992,9 +992,9 @@ This device is very likely to cause dropouts. At ≥30% failure rate, you'll fre
 
 **Technical details**
 
-With ≥30% message failure rate, statistically you will experience 8 consecutive failures multiple times per ride. Each occurrence triggers global ANT+ re-pairing affecting all sensors.
+With ≥30% message failure rate, runs of 8 consecutive failures become likely during a ride. Each occurrence triggers global ANT+ re-pairing affecting all sensors.
 
-**Math:** At 30% failure rate, probability of 8 consecutive fails = 0.3^8 = 0.0066% per 2-second window. Over a 60-minute ride (1,800 2-second windows), expected dropouts = ~12 events.
+**Math:** If failures were independent, the chance that any given message starts a run of 8 consecutive fails at a 30% failure rate is 0.7 × 0.3^8 ≈ 0.0046%. Over a 60-minute ride (14,400 messages at 4 Hz) that is about 0.7 expected events, roughly a one-in-two chance of at least one per hour. This underestimates real rides: interference arrives in bursts, so failures cluster and long runs are much more common than the independent model predicts. The rate also climbs steeply with the failure rate: about 6 events per hour at 40% and about 28 at 50%.
 
 **Most common cause:** WiFi router using Channel 9, 10, 11, or 12 (all overlap 2457 MHz ANT+ frequency). Channel 10 is the worst offender using the exact frequency.
 

@@ -7,7 +7,6 @@ interface Fps extends DataSeries {
   pc1: number;
   stdev: number;
   samples: number;
-  vsync: boolean;
 }
 
 export { Fps };

@@ -2,6 +2,7 @@ import { Report } from "../../types/report";
 import { Activity } from "../../types/activity";
 import { DataSeries } from "../../types/dataSeries";
 import { DevicePairing } from "../../types/devicePairing";
+import { UNKNOWN } from "../../constants";
 
 /** Activities beyond this many (most recent kept) are omitted to keep the summary short. */
 const MAX_ACTIVITIES: number = 10;
@@ -48,7 +49,7 @@ function summarizeActivity(activity: Activity, index: number): string[] {
   const fps: Activity["fps"] = activity.fps;
   lines.push(
     fps && fps.samples > 0
-      ? `- fps: avg ${fps.avg}, min ${fps.min ?? "?"}, max ${fps.max ?? "?"}, 1% low ${fps.pc1}, stdev ${fps.stdev}, vsync ${fps.vsync ? "on" : "off"} (${fps.samples} samples)`
+      ? `- fps: avg ${fps.avg}, min ${fps.min ?? "?"}, max ${fps.max ?? "?"}, 1% low ${fps.pc1}, stdev ${fps.stdev} (${fps.samples} samples)`
       : "- fps: no samples",
   );
 
@@ -131,7 +132,8 @@ function summarizeActivity(activity: Activity, index: number): string[] {
  * into any chatbot, together with instructions to apply the DIAGNOSTICS.txt rules.
  * Field names match the rule triggers in DIAGNOSTICS.txt.
  *
- * Personal data (player ID, email address) is left out.
+ * The player ID and email address are left out. Device names are included as
+ * logged, so they can contain a person's name (e.g. "Jane's Apple Watch").
  */
 export function summarizeReport(
   report: Report,
@@ -153,7 +155,7 @@ export function summarizeReport(
     `- cpu: ${tidy(system.cpuVendor)} ${tidy(system.cpuName)}`,
     `- gpu: ${tidy(system.gpuRenderer)}`,
     `- system.ram: ${tidy(system.ram)}`,
-    `- system.resolution: ${system.resolution ? `${system.resolution}p` : "unknown"}`,
+    `- system.resolution: ${system.resolution && system.resolution !== UNKNOWN ? `${system.resolution}p` : "unknown"}`,
     `- system.profile (graphics profile): ${tidy(system.profile)}`,
     "",
     "## Session",

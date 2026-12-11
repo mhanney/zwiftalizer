@@ -1,0 +1,3 @@
+# Changes to the workflows and to this file need the maintainer's review,
+# because they control what gets built and deployed to the rider page.
+/.github/ @mhanney

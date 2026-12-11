@@ -6,7 +6,7 @@ import {
 
 function parseBleDisconnects(input: string[]): BleDisconnectSeries {
   const disconnectEvents: BleDisconnectEvent[] = [];
-  let lastUnpairTimestamp: number | null = null;
+  const unpairTimestamps: number[] = [];
   const unpairWindow: number = 300000; // 5 minutes in milliseconds
 
   // First pass: find all UnpairAllPairedDevices timestamps
@@ -14,7 +14,7 @@ function parseBleDisconnects(input: string[]): BleDisconnectSeries {
     const unpairMatch: RegExpMatchArray | null =
       Expressions.bleUnpairAllDevices.expression.exec(line);
     if (unpairMatch !== null) {
-      lastUnpairTimestamp = parseInt(unpairMatch[1], 10);
+      unpairTimestamps.push(parseInt(unpairMatch[1], 10));
     }
   }
 
@@ -65,11 +65,13 @@ function parseBleDisconnects(input: string[]): BleDisconnectSeries {
 
     // If we found a disconnect (with or without device name), add it
     if (deviceName !== null && timestamp !== null) {
-      // Check if this disconnect is within the unpair window
-      const isDeliberate: boolean =
-        lastUnpairTimestamp !== null &&
-        timestamp >= lastUnpairTimestamp &&
-        timestamp <= lastUnpairTimestamp + unpairWindow;
+      // Deliberate if it falls within the window after any unpair
+      const disconnectTimestamp: number = timestamp;
+      const isDeliberate: boolean = unpairTimestamps.some(
+        (unpairTimestamp: number) =>
+          disconnectTimestamp >= unpairTimestamp &&
+          disconnectTimestamp <= unpairTimestamp + unpairWindow,
+      );
 
       // Check if we already have this device at this timestamp (avoid duplicates)
       const existingEvent: BleDisconnectEvent | undefined =
