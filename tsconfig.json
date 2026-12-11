@@ -22,7 +22,7 @@
     "declaration": true,
     "declarationMap": true
   },
-  "include": ["src/**/*.ts", "src/**/*.js", "src/decs.d.ts"],
+  "include": ["src/**/*.ts", "src/**/*.js"],
   "exclude": [
     "src/**/*.spec.ts",
     "src/tests/**/*.ts",

@@ -19,6 +19,7 @@ function makeActivity(overrides: Partial<Activity> = {}): Activity {
     worldId: 1,
     world: "Watopia",
     route: undefined,
+    routes: [],
     startTime: undefined,
     startTimestampMilliseconds: 0,
     endTimestampMilliseconds: 0,

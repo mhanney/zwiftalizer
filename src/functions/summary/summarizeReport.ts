@@ -3,6 +3,12 @@ import { Activity } from "../../types/activity";
 import { DataSeries } from "../../types/dataSeries";
 import { DevicePairing } from "../../types/devicePairing";
 import { UNKNOWN } from "../../constants";
+import {
+  correlateFpsWithUdp,
+  fpsByRoute,
+  FpsUdpCorrelation,
+  RouteFps,
+} from "./activityStats";
 
 /** Activities beyond this many (most recent kept) are omitted to keep the summary short. */
 const MAX_ACTIVITIES: number = 10;
@@ -46,11 +52,33 @@ function summarizeActivity(activity: Activity, index: number): string[] {
       `${activity.route ? `, route ${tidy(activity.route)}` : ""}, ${minutes(activity.durationSeconds)}`,
   ];
 
+  const routes: RouteFps[] = fpsByRoute(activity);
+  if (routes.length > 1) {
+    lines.push(
+      `- routes ridden: ${routes
+        .map(
+          (r: RouteFps) =>
+            `${tidy(r.name)} ${minutes(r.seconds)}` +
+            (r.samples > 0 ? ` (fps avg ${r.fpsAvg}, 1% low ${r.fpsPc1})` : ""),
+        )
+        .join("; ")}`,
+    );
+  }
+
   const fps: Activity["fps"] = activity.fps;
   lines.push(
     fps && fps.samples > 0
       ? `- fps: avg ${fps.avg}, min ${fps.min ?? "?"}, max ${fps.max ?? "?"}, 1% low ${fps.pc1}, stdev ${fps.stdev} (${fps.samples} samples)`
       : "- fps: no samples",
+  );
+
+  const correlated: FpsUdpCorrelation | undefined =
+    correlateFpsWithUdp(activity);
+  lines.push(
+    "- fps vs udp_stc correlation" +
+      (correlated
+        ? ` (${correlated.window}): ${correlated.coefficient}, from ${correlated.samples} one-minute samples; fps averaged ${correlated.fpsWhenBusiest} in the busiest third of minutes and ${correlated.fpsWhenQuietest} in the quietest third`
+        : ": not enough data"),
   );
 
   // ANT+
@@ -85,9 +113,6 @@ function summarizeActivity(activity: Activity, index: number): string[] {
   lines.push(
     `- bleFtmsResends: ${count(activity.bleFtmsResends)}, bleFtmsTrainerResets: ${count(activity.bleFtmsTrainerResets)}`,
   );
-  if (activity.zpErrors) {
-    lines.push(`- zpErrors (Zwift Play): ${count(activity.zpErrors)}`);
-  }
 
   // Network
   const udpDisconnectSeconds: number[] = (
@@ -168,7 +193,9 @@ export function summarizeReport(
     `- Direct Connect / LAN devices: ${deviceList(session.bleDevicesLan)}`,
   ];
   if (session.zpDevices?.length) {
-    lines.push(`- Zwift Play devices: ${deviceList(session.zpDevices)}`);
+    lines.push(
+      `- Zwift Protocol over network (Wi-Fi or ethernet) devices: ${deviceList(session.zpDevices)}`,
+    );
   }
 
   if (!rides.length) {

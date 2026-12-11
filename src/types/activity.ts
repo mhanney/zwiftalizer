@@ -4,13 +4,17 @@ import { GroupEvent } from "./groupEvent";
 import { RxFails } from "./rxFails";
 import { UdpDataSeries } from "./udpDataSeries";
 import { BleDisconnectSeries } from "./bleDisconnect";
+import { RouteSegment } from "./routeSegment";
 
 interface Activity {
   logStartLineIndex: number;
   logEndLineIndex: number;
   worldId: number;
   world: string;
+  /** The route ridden for the longest; see routes for all of them. */
   route: string | undefined;
+  /** Routes ridden, in order. One activity can cover several. */
+  routes: RouteSegment[];
   startTime: string | undefined;
   startTimestampMilliseconds: number;
   endTimestampMilliseconds: number;
@@ -39,7 +43,6 @@ interface Activity {
   };
   xaxis?: DataSeries; // Optional: only included when activity has meaningful data
   antFetTransferFails: DataSeries;
-  zpErrors?: DataSeries; // Optional property for ZP-over-IP error time-series
   groupEventDetails?: GroupEvent; // Optional property for group event details
   companionAppConnectionAttempts?: DataSeries; // Optional property
 }

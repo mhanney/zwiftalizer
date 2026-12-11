@@ -6,7 +6,6 @@ import { DataSeries } from "../../types/dataSeries";
 import { mergePoints } from "../utils/mergePoints";
 
 function parseNetwork(input: string[]): Network {
-  //const ctsErrors: DataSeries = parseToDataSeries(input, Expressions.networkErrorsCtS);
   const curlErrors: DataSeries = parseToDataSeries(
     input,
     Expressions.networkErrorsCurl,
@@ -15,8 +14,6 @@ function parseNetwork(input: string[]): Network {
     input,
     Expressions.networkErrorsZnet,
   );
-  //const conManagerErrors: DataSeries = parseToDataSeries(input, Expressions.networkErrorsConnectionManager);
-
   const errorsTcp: DataSeries = {
     columns: ["time", "errors"],
     points: mergePoints(curlErrors.points ?? [], znetErrors.points ?? []).sort(

@@ -73,7 +73,7 @@ describe("parseActivities", () => {
       "[10:00:03] GAME_LoadLevel() worldID = 1",
       "[10:00:04] Select Route in DropIn Dialog Constructor",
       "[10:00:04] Setting Route:   Knickerbocker",
-      "[10:00:09] x",
+      "[10:30:00] x",
     ]);
     expect(report.activities[0].route).toBe("Knickerbocker");
   });
@@ -87,5 +87,28 @@ describe("parseActivities", () => {
       "[10:00:09] x",
     ]);
     expect(report.activities[1].route).toBe("Greater London Flat");
+  });
+
+  it("reads routes in the current log format and reports the longest as the route", () => {
+    const report: Report = parse([
+      "[10:00:01] GAME_LoadLevel()  worldID = 0",
+      "[10:00:05] INFO LEVEL: [Route] Setting Route:   Bigger Loop",
+      "[10:00:05] GAME_LoadLevel()  worldID = 1",
+      "[10:00:20] Select Route in ResetBikeForNewLevel",
+      "[10:00:20] INFO LEVEL: [Route] Setting Route:   Bigger Loop",
+      "[10:05:00] INFO LEVEL: [Route] Setting Route:   Volcano Flat",
+      "[11:00:00] INFO LEVEL: [Route] Setting Route:   Astoria Line 8",
+      "[11:00:00] GAME_LoadLevel()  worldID = 4",
+      "[11:00:10] INFO LEVEL: [Route] Setting Route:   Astoria Line 8",
+      "[11:30:00] x",
+    ]);
+    const [, watopia, newYork] = report.activities;
+    expect(watopia.routes.map((r) => r.name)).toEqual([
+      "Bigger Loop",
+      "Volcano Flat",
+    ]);
+    expect(watopia.route).toBe("Volcano Flat");
+    expect(newYork.routes.map((r) => r.name)).toEqual(["Astoria Line 8"]);
+    expect(newYork.route).toBe("Astoria Line 8");
   });
 });

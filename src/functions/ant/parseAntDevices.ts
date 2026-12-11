@@ -1,4 +1,4 @@
-import { EntryType } from "../../types/entryType";
+import { EntryType, MappedEntries } from "../../types/entryType";
 import { Hash } from "../../types/hash";
 import { MAX_ANT_CHANNELS, UNKNOWN } from "../../constants";
 import { CHANNEL_ID, DEVICE_ID, Expressions } from "../extractor/expressions";
@@ -6,20 +6,15 @@ import getMatchAllGroups from "../extractor/getMatchAllGroups";
 import { DevicePairing } from "../../types/devicePairing";
 import { PairingType } from "../../types/pairingType";
 
-function parseAntDevices(
-  mappedEntries: Map<EntryType, string[]>,
-): DevicePairing[] {
-  const antLines: string[] = mappedEntries.get(EntryType.ANT) as string[];
-  //const devicePairings: DevicePairing[] = [];
-
+function parseAntDevices(mappedEntries: MappedEntries): DevicePairing[] {
+  const antLines: string[] = mappedEntries[EntryType.ANT];
   const devicePairingsHash: Hash<DevicePairing[]> = {};
   const devicePairingsDistinct: DevicePairing[] = [];
 
   let channel: number = 1;
 
-  const antDevicePairings: string[] = mappedEntries.get(
-    EntryType.ANT_DEVICE_PAIRINGS,
-  ) as string[];
+  const antDevicePairings: string[] =
+    mappedEntries[EntryType.ANT_DEVICE_PAIRINGS];
 
   while (channel <= MAX_ANT_CHANNELS) {
     const matches: string[][] = getMatchAllGroups(
@@ -31,44 +26,40 @@ function parseAntDevices(
       `${channel}`,
     );
 
-    if (matches !== undefined) {
-      matches.forEach((match: string[]) => {
-        const timestamp: number = parseInt(match[0] as string, 10);
-        const deviceId: number = parseInt(match[1] as string, 10);
-        const antDevice: DevicePairing = {
-          pairingType: PairingType.ANT,
-          timestamp,
-          channelId: channel,
-          deviceId,
-          model: UNKNOWN,
-          profile: UNKNOWN,
-        };
+    matches.forEach((match: string[]) => {
+      const timestamp: number = parseInt(match[0] as string, 10);
+      const deviceId: number = parseInt(match[1] as string, 10);
+      const antDevice: DevicePairing = {
+        pairingType: PairingType.ANT,
+        timestamp,
+        channelId: channel,
+        deviceId,
+        model: UNKNOWN,
+        profile: UNKNOWN,
+      };
 
-        const hashKey: string = `${channel}`;
+      const hashKey: string = `${channel}`;
 
-        // Get existing device pairings for channel.
+      // Get existing device pairings for channel.
 
-        if (Object.keys(devicePairingsHash).includes(hashKey)) {
-          const existingDevicesForChannel: DevicePairing | undefined =
-            devicePairingsHash[hashKey].find((device: DevicePairing) => {
-              return device.deviceId === deviceId;
-            });
-          // If existing device pairings for channel not contains device with deviceId, then push
-          // antDevice on to array of pairings.
-          if (existingDevicesForChannel === undefined) {
-            devicePairingsHash[hashKey].push(antDevice);
-          }
-        } else {
-          // 1st device for channel
-          devicePairingsHash[hashKey] = [antDevice];
+      if (Object.keys(devicePairingsHash).includes(hashKey)) {
+        const existingDevicesForChannel: DevicePairing | undefined =
+          devicePairingsHash[hashKey].find((device: DevicePairing) => {
+            return device.deviceId === deviceId;
+          });
+        // If existing device pairings for channel not contains device with deviceId, then push
+        // antDevice on to array of pairings.
+        if (existingDevicesForChannel === undefined) {
+          devicePairingsHash[hashKey].push(antDevice);
         }
-      });
-    }
+      } else {
+        // 1st device for channel
+        devicePairingsHash[hashKey] = [antDevice];
+      }
+    });
 
     channel = channel + 1;
   }
-
-  // @todo, foreach hashKey (channel), associate device details
 
   // convert hash to array
   // this should produce the distinct list of devices paired, in order of

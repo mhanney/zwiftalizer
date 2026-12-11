@@ -34,8 +34,9 @@ function parseRxFails(
   // number of seconds that had at least one failure
   rxFails.samples = rxFails.points.length;
 
-  // if the device is basic, the expected data rate is 2 hz, not 4 hz
-  // const totalPointsPossible: number = (deviceType === DeviceType.BASIC ? TWO_HZ : FOUR_HZ) * axisSeconds.length;
+  // Every device is assumed to transmit at 4 Hz. A speed/cadence sensor that
+  // transmits at 2 Hz is expected to send twice as many messages as it does,
+  // so its failure rate is understated.
   const totalPointsPossible: number = FOUR_HZ * axisSeconds.length;
 
   rxFails.failureRate =

@@ -9,39 +9,22 @@ interface Extractor {
   returnType: MatchReturnType;
 }
 
-const ant: RegExp =
-  /^\[[^\]]*\]\s+((\[ant\]|\[ant_important\]|ant|calibration).*|(.*\[ant\]))$/i;
-const net: RegExp =
-  /^\[[^\]]*\]\s+?(?:(?!INFO LEVEL|ERROR LEVEL|DISCONNECT ERROR|WARNING LEVEL).)*?\[?(info|warn|error|znet|connectionmanager)\]?\s?.*$/i;
-const fps: RegExp = /^\[[^\]]*\]\s+?\[?[^:]*\]?\s*fps\s+?.*$/i;
-const ftms: RegExp = /^\[[^\]]*\]\s+?\[?ftms\]?\s+?.*$/i;
-
-const ble: RegExp =
-  /^\[[^\]]*\](?!.*\b(?:unable)\b).*(\bble\b|\bbleDevice\b|\bble\s\(zc\)|\bble\s\(lan\)|\(ble\)|\[BLE\]).*$/i;
 const startDateTimeFull: RegExp =
   /^\[[^\]]*\]\s+?log\s+?time:\s+?([\d:]*\s+?[\d-]*)$/i;
-const startDateTime: RegExp =
-  /^\[[^\]]*\]\s+?log\s+?time:\s+?([\d:]*)\s+?([\d-]*)$/i;
-//const cpu: RegExp = /^\[[^\]]*\]\s+?cpu:\s*([\w\d]*)\s*(.*)$/i;
 const cpu: RegExp =
   /^\[[^\]]*\]\s+?cpu:\s*([\d]{1,2}th\sgen\sintel\(r\)|[\w\d()]*)\s*(.*)$/i;
-const openGl: RegExp = /^\[[^\]]*\]\s+?opengl\s(.*)\sinitialized$/i;
 const openGlMajorMinor: RegExp =
   /^\[[^\]]*\]\s+?(?:opengl\s+)?opengl\s+?([^\s]*)\s+?([^\s]*)(.*)$/i;
-const gameControllerLine: RegExp =
-  /^\[[^\]]*\]\sINFO\sLEVEL:\sSTEERING\s:\s(.*)$/i;
 const timestamp: RegExp = /^\[(\d*)\]/i;
 const pairingScreen: RegExp = /^\[(\d*)\]\s+?pairingscreen\s+?ctor.*$/i;
 const gpuVendor: RegExp = /^\[[^\]]*\]\s+?graphics\s+?vendor:\s+([\w]*).*$/i;
 const gpuRenderer: RegExp = /^\[[^\]]*\]\s+?graphics\s+?renderer:\s+?([^<]*)$/i;
 const ram: RegExp = /^\[[^\]]*\]\s+?ram:\s+([.\d\w]+)$/i;
 const platform: RegExp = /^\[[^\]]*\]\s*device\s*:\s*(.*)$/i;
-const vendor: RegExp = /^\[[^\]]*\]\s*\t*vendor\s*=\s*(.*)$/i;
-const route: RegExp = /^\[[^\]]*\]\s+setting\s+route:\s+(.*)$/i;
-const routeInEvent: RegExp =
-  /^\[([^\]]*)\]\s+trying\s+to\s+setroute\(\)\s+in\s+an\s+event$/i;
-const routeInDropInDialog: RegExp =
-  /^\[([^\]]*)\]\s+select\s+route\s+in\s+dropin\s+dialog\s+constructor$/i;
+// Current logs:  [ts] INFO LEVEL: [Route] Setting Route:   Tempus Fugit
+// Older logs:    [ts] Setting Route:   Greater London Flat
+const route: RegExp =
+  /^\[([^\]]*)\]\s+(?:INFO LEVEL:\s+\[Route\]\s+)?setting\s+route:\s+(.*)$/i;
 const profile: RegExp =
   /^\[[^\]]*\]\s+?using\s+?([\w]*)\s+?graphics\s+?profile$/i;
 const resolution: RegExp =
@@ -63,20 +46,10 @@ const antFetTransferFailed: RegExp =
   /^\[([^\]]*)\]\s+?\[?ANT\s*:?\s*\]?\s*transfer\s+?failed.*$/i;
 const antDevice: RegExp =
   /^\[([^\]]*)\]\s+?(?:\[?ANT\]?|\[?ANT_IMPORTANT\]?)\s*:?\s*pairing\s+?deviceid\s(\d*)\s+?to\s+?channel\s+?CHANNEL_ID.*$/i;
-const antDevicePairing: RegExp =
-  /^\[[^\]]*\]\s+?(\[?ANT\]?|\[?ANT_IMPORTANT\]?)\s*:?\s*pairing\s+?deviceid\s\d*\s+?to\s+?channel\s+?\d.*$/i;
-const antDeviceModel: RegExp =
-  /^\[[^\]]*\]\s+?\[?ANT\s*:?\s*\]?\s*did\s+?\d*\s+?mfg.*$/i;
 const antDeviceSelected: RegExp =
   /^\[[^\]]*\]\s+?((?:(?!non-selected).)*):\s+(.+?)\s+DEVICE_ID\s+\(0x[0-9A-F]*\)\s+\[ANT\]\s*$/i;
 const antSearches: RegExp =
   /^\[([^\]]*)\]\s+?\[?ANT\s*:?\s*\]?\s*(goto\ssearch.|tx\s+?power\s+?id)\s*$/i;
-const antStartTimestamp: RegExp =
-  /^\[([^\]]*)\]\s+?\[?ANT\s*:?\s*\]?\s*channel opened.*$/i;
-const antEndTimestamp: RegExp =
-  /^\[([^\]]*)\]\s+?\[?ANT\s*:?\s*\]?\s*shutdown.*$/i;
-const antDeviceMakeAndModel: RegExp =
-  /\s+?did\s+?(\d*)\s+?mfg\s+?(\d*)\s+?model\s+?(\d*)$/i;
 //=========================
 
 const networkDisconnectsTCP: RegExp =
@@ -149,22 +122,8 @@ const brakingAvailable: RegExp =
 const companionAppConnectionAttempts: RegExp =
   /^\[([^\]]*)\]\s+?\[?[^:]*\]?\s*\[?INFO\]?\s+?auxiliary\s+?controller\s+?attempting\s+?to\s+?connect\s+?to\s+?phone.*$/i;
 
-// ZP-over-IP patterns addition
-const zpProtocolLine: RegExp = /^\[([^\]]*)\]\s+?\[ZwiftProtocol\]\s+(.*)$/i;
-const zpBleConfig: RegExp =
-  /^\[([^\]]*)\]\s+?\[BLE\]\s+Device\s+use\s+(\d+)\s+for\s+"([^"]+)"\s+configured\s+for\s+Zwift\s+Protocol.*$/i;
-const zpDeviceInfo: RegExp =
-  /^\[([^\]]*)\]\s+?\[ZwiftProtocol\]\s+.*Device\s+([^:]+):\s+.*version\s+([^\s,]+).*$/i;
-const zpTimeout: RegExp =
-  /^\[([^\]]*)\]\s+?\[ZwiftProtocol\]\s+.*timeout.*device\s+([^:\s]+).*$/i;
-const zpSyncFailure: RegExp =
-  /^\[([^\]]*)\]\s+?\[ZwiftProtocol\]\s+.*sync.*fail.*device\s+([^:\s]+).*$/i;
-const zpDecryptionError: RegExp =
-  /^\[([^\]]*)\]\s+?\[ZwiftProtocol\]\s+.*decryption.*error.*device\s+([^:\s]+).*$/i;
-const zpStatusFailure: RegExp =
-  /^\[([^\]]*)\]\s+?\[ZwiftProtocol\]\s+.*status.*fail.*device\s+([^:\s]+).*$/i;
-const zpStateChange: RegExp =
-  /^\[([^\]]*)\]\s+?\[ZwiftProtocol\]\s+.*state.*change.*device\s+([^:\s]+).*from\s+([^\s]+)\s+to\s+([^\s]+).*$/i;
+// Device paired using Zwift Protocol over the network (Wi-Fi or ethernet), e.g.
+// [ts] Power: KICKR CORE 1A2B (0x1A2B3C4D) [ZP_OVER_IP]
 const zpDeviceAssignment: RegExp =
   /^\[([^\]]*)\]\s+([^:]+):\s+([^(]+)\s+\(([^)]+)\)\s+\[ZP_OVER_IP\]$/i;
 
@@ -172,18 +131,6 @@ class Expressions {
   public static startDateTime: Extractor = {
     expression: startDateTimeFull,
     matchIndex: 1,
-    returnType: MatchReturnType.STRING,
-  };
-
-  public static startTime: Extractor = {
-    expression: startDateTime,
-    matchIndex: 1,
-    returnType: MatchReturnType.STRING,
-  };
-
-  public static startDate: Extractor = {
-    expression: startDateTime,
-    matchIndex: 2,
     returnType: MatchReturnType.STRING,
   };
 
@@ -205,12 +152,6 @@ class Expressions {
     returnType: MatchReturnType.STRING,
   };
 
-  public static cpuVendorAlt: Extractor = {
-    expression: vendor,
-    matchIndex: 1,
-    returnType: MatchReturnType.STRING,
-  };
-
   public static cpuName: Extractor = {
     expression: cpu,
     matchIndex: 2,
@@ -225,12 +166,6 @@ class Expressions {
 
   public static gpuRenderer: Extractor = {
     expression: gpuRenderer,
-    matchIndex: 1,
-    returnType: MatchReturnType.STRING,
-  };
-
-  public static openGl: Extractor = {
-    expression: openGl,
     matchIndex: 1,
     returnType: MatchReturnType.STRING,
   };
@@ -301,60 +236,6 @@ class Expressions {
     returnType: MatchReturnType.STRING,
   };
 
-  public static antDevicePairing: Extractor = {
-    expression: antDevicePairing,
-    matchIndex: 0,
-    returnType: MatchReturnType.STRING,
-  };
-
-  public static antDeviceModel: Extractor = {
-    expression: antDeviceModel,
-    matchIndex: 0,
-    returnType: MatchReturnType.STRING,
-  };
-
-  public static antLine: Extractor = {
-    expression: ant,
-    matchIndex: 0,
-    returnType: MatchReturnType.STRING,
-  };
-
-  public static fpsLine: Extractor = {
-    expression: fps,
-    matchIndex: 0,
-    returnType: MatchReturnType.STRING,
-  };
-
-  public static ftmsLine: Extractor = {
-    expression: ftms,
-    matchIndex: 0,
-    returnType: MatchReturnType.STRING,
-  };
-
-  public static netLine: Extractor = {
-    expression: net,
-    matchIndex: 0,
-    returnType: MatchReturnType.STRING,
-  };
-
-  public static bleLine: Extractor = {
-    expression: ble,
-    matchIndex: 0,
-    returnType: MatchReturnType.STRING,
-  };
-
-  // public static groupEventsLine: Extractor = {
-  //   expression: groupEventsLine,
-  //   matchIndex: 0,
-  //   returnType: MatchReturnType.STRING
-  // };
-
-  public static gameControllerLine: Extractor = {
-    expression: gameControllerLine,
-    matchIndex: 0,
-    returnType: MatchReturnType.STRING,
-  };
-
   public static fpsValue: Extractor = {
     expression: fpsValue,
     matchIndex: 2,
@@ -391,33 +272,9 @@ class Expressions {
     returnType: MatchReturnType.STRING,
   };
 
-  public static antStartTimestamp: Extractor = {
-    expression: antStartTimestamp,
-    matchIndex: 1,
-    returnType: MatchReturnType.NUMBER,
-  };
-
-  public static antEndTimestamp: Extractor = {
-    expression: antEndTimestamp,
-    matchIndex: 1,
-    returnType: MatchReturnType.NUMBER,
-  };
-
-  public static routeInEvent: Extractor = {
-    expression: routeInEvent,
-    matchIndex: 1,
-    returnType: MatchReturnType.NUMBER,
-  };
-
-  public static routeInDropInDialog: Extractor = {
-    expression: routeInDropInDialog,
-    matchIndex: 1,
-    returnType: MatchReturnType.NUMBER,
-  };
-
   public static route: Extractor = {
     expression: route,
-    matchIndex: 1,
+    matchIndex: 2,
     returnType: MatchReturnType.STRING,
   };
 
@@ -472,12 +329,6 @@ class Expressions {
   public static networkErrorsZnet: Extractor = {
     expression: networkErrorsZnet,
     matchIndex: 1,
-    returnType: MatchReturnType.STRING,
-  };
-
-  public static antDeviceMakeAndModel: Extractor = {
-    expression: antDeviceMakeAndModel,
-    matchIndex: -1,
     returnType: MatchReturnType.STRING,
   };
 
@@ -604,54 +455,6 @@ class Expressions {
   public static companionAppConnectionAttempts: Extractor = {
     expression: companionAppConnectionAttempts,
     matchIndex: 1,
-    returnType: MatchReturnType.STRING,
-  };
-
-  public static zpProtocolLine: Extractor = {
-    expression: zpProtocolLine,
-    matchIndex: 0,
-    returnType: MatchReturnType.STRING,
-  };
-
-  public static zpBleConfig: Extractor = {
-    expression: zpBleConfig,
-    matchIndex: -1,
-    returnType: MatchReturnType.STRING,
-  };
-
-  public static zpDeviceInfo: Extractor = {
-    expression: zpDeviceInfo,
-    matchIndex: -1,
-    returnType: MatchReturnType.STRING,
-  };
-
-  public static zpTimeout: Extractor = {
-    expression: zpTimeout,
-    matchIndex: -1,
-    returnType: MatchReturnType.STRING,
-  };
-
-  public static zpSyncFailure: Extractor = {
-    expression: zpSyncFailure,
-    matchIndex: -1,
-    returnType: MatchReturnType.STRING,
-  };
-
-  public static zpDecryptionError: Extractor = {
-    expression: zpDecryptionError,
-    matchIndex: -1,
-    returnType: MatchReturnType.STRING,
-  };
-
-  public static zpStatusFailure: Extractor = {
-    expression: zpStatusFailure,
-    matchIndex: -1,
-    returnType: MatchReturnType.STRING,
-  };
-
-  public static zpStateChange: Extractor = {
-    expression: zpStateChange,
-    matchIndex: -1,
     returnType: MatchReturnType.STRING,
   };
 
