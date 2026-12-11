@@ -43,11 +43,6 @@ export function formatUtcDate(ms: number): string {
   return iso(ms)?.slice(0, 10) ?? "Invalid date";
 }
 
-/** "HH:mm:ss" */
-export function formatUtcTime(ms: number): string {
-  return iso(ms)?.slice(11, 19) ?? "Invalid date";
-}
-
 /** "YYYY-MM-DDTHH:mm:ss" */
 export function formatUtcDateTime(ms: number): string {
   return iso(ms)?.slice(0, 19) ?? "Invalid date";

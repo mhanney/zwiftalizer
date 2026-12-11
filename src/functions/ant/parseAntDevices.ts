@@ -8,8 +8,6 @@ import { PairingType } from "../../types/pairingType";
 
 function parseAntDevices(mappedEntries: MappedEntries): DevicePairing[] {
   const antLines: string[] = mappedEntries[EntryType.ANT];
-  //const devicePairings: DevicePairing[] = [];
-
   const devicePairingsHash: Hash<DevicePairing[]> = {};
   const devicePairingsDistinct: DevicePairing[] = [];
 
@@ -28,44 +26,40 @@ function parseAntDevices(mappedEntries: MappedEntries): DevicePairing[] {
       `${channel}`,
     );
 
-    if (matches !== undefined) {
-      matches.forEach((match: string[]) => {
-        const timestamp: number = parseInt(match[0] as string, 10);
-        const deviceId: number = parseInt(match[1] as string, 10);
-        const antDevice: DevicePairing = {
-          pairingType: PairingType.ANT,
-          timestamp,
-          channelId: channel,
-          deviceId,
-          model: UNKNOWN,
-          profile: UNKNOWN,
-        };
+    matches.forEach((match: string[]) => {
+      const timestamp: number = parseInt(match[0] as string, 10);
+      const deviceId: number = parseInt(match[1] as string, 10);
+      const antDevice: DevicePairing = {
+        pairingType: PairingType.ANT,
+        timestamp,
+        channelId: channel,
+        deviceId,
+        model: UNKNOWN,
+        profile: UNKNOWN,
+      };
 
-        const hashKey: string = `${channel}`;
+      const hashKey: string = `${channel}`;
 
-        // Get existing device pairings for channel.
+      // Get existing device pairings for channel.
 
-        if (Object.keys(devicePairingsHash).includes(hashKey)) {
-          const existingDevicesForChannel: DevicePairing | undefined =
-            devicePairingsHash[hashKey].find((device: DevicePairing) => {
-              return device.deviceId === deviceId;
-            });
-          // If existing device pairings for channel not contains device with deviceId, then push
-          // antDevice on to array of pairings.
-          if (existingDevicesForChannel === undefined) {
-            devicePairingsHash[hashKey].push(antDevice);
-          }
-        } else {
-          // 1st device for channel
-          devicePairingsHash[hashKey] = [antDevice];
+      if (Object.keys(devicePairingsHash).includes(hashKey)) {
+        const existingDevicesForChannel: DevicePairing | undefined =
+          devicePairingsHash[hashKey].find((device: DevicePairing) => {
+            return device.deviceId === deviceId;
+          });
+        // If existing device pairings for channel not contains device with deviceId, then push
+        // antDevice on to array of pairings.
+        if (existingDevicesForChannel === undefined) {
+          devicePairingsHash[hashKey].push(antDevice);
         }
-      });
-    }
+      } else {
+        // 1st device for channel
+        devicePairingsHash[hashKey] = [antDevice];
+      }
+    });
 
     channel = channel + 1;
   }
-
-  // @todo, foreach hashKey (channel), associate device details
 
   // convert hash to array
   // this should produce the distinct list of devices paired, in order of

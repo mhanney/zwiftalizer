@@ -1,5 +1,3 @@
-/* eslint-disable no-console */
-
 import { Session } from "../../types/session";
 import duration from "./duration";
 import humanizeDuration from "../format/humanizeDuration";
