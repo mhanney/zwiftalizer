@@ -22,6 +22,8 @@ const SMALL: string = [
   "",
   "### Rule One",
   "",
+  "`sensors-ant-rule-one` · priority **high** · severity **error** · score penalty 30",
+  "",
   "**Trigger**",
   "",
   "- `antDisconnects` ≥ 5",
@@ -87,6 +89,13 @@ describe("splitDiagnostics", () => {
     expect(ant.rules.content).not.toContain("Research notes");
     expect(ant.rules.content).not.toContain("Secret sauce");
     expect(ant.rules.content).toContain("**Fixes, in order**");
+  });
+
+  it("leaves out the rule id but keeps the priority and severity", () => {
+    expect(ant.rules.content).not.toContain("sensors-ant-rule-one");
+    expect(ant.rules.content).toContain(
+      "\npriority **high** · severity **error** · score penalty 30\n",
+    );
   });
 
   it("says which file has the steps for each fix", () => {
@@ -233,8 +242,9 @@ describe("splitDiagnostics on docs/DIAGNOSTICS.txt", () => {
     expect(checked).toBeGreaterThan(100);
   });
 
-  it("has no research notes and no leftover anchors", () => {
+  it("has no research notes, rule ids or leftover anchors", () => {
     for (const f of files) {
+      expect(f.content).not.toMatch(/^`[a-z0-9-]+` · /m);
       expect(f.content).not.toContain("Research notes");
       expect(f.content).not.toContain("<a id=");
       expect(f.content.trimEnd().endsWith(`END OF FILE ${f.name}`)).toBe(true);

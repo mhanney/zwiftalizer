@@ -49,14 +49,15 @@ import { buildPrompt, parseLog, splitDiagnostics, summarizeReport } from "./zwif
 const report = parseLog(logText, "some-id"); // full report (large)
 const summary = summarizeReport(report);     // the figures the rules are checked against
 
-// what the rider page copies: instructions, the summary, the rules that apply
-// to this log, and links to the fix steps and the rules that don't apply
+// what the rider page copies: a short request, links to the rules that apply
+// to this log and to their fix steps, and the summary
 const sections = splitDiagnostics(diagnosticsText); // the text of docs/DIAGNOSTICS.txt
 const prompt = buildPrompt(report, sections, "https://example.com/diagnostics/");
 ```
 
-The rules are put in the pasted text, not linked, because chatbots fetch only the first part
-of a long page and then guess at the rest.
+The pasted text is kept short and links the small files in `docs/diagnostics/`. Chatbots fetch
+only the first part of a long page, cut off a long paste, and did not open links given at the
+end of one.
 
 The full report (and so the CLI's JSON output) includes `session.emailAddress` and
 `session.playerId` from the log. Remove them before sharing a report. The summary omits both.

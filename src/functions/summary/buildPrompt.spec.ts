@@ -31,87 +31,86 @@ function prompt(log: string): string {
   return buildPrompt(parseLog(log, "x"), SECTIONS, URL);
 }
 
+/** The part of the text before the left-out files, if any, and the summary. */
+function mainPart(text: string): string {
+  const leftOut: number = text.indexOf("so you do not need these files now");
+  return text.slice(0, leftOut === -1 ? text.indexOf("## System") : leftOut);
+}
+
 describe("buildPrompt", () => {
-  it("has the instructions, the summary, the rules and the links, in that order", () => {
+  it("has the request and the links before the summary", () => {
     const text: string = prompt(HEAD);
     const order: number[] = [
       "Please diagnose my Zwift setup",
-      "# Part 1: Summary of my Zwift log",
+      `- ${URL}graphics-and-cpu-gpu-performance.txt`,
+      "which problems apply to my setup and what to fix first",
+      `- ${URL}graphics-and-cpu-gpu-performance-fixes.txt`,
+      "## System",
       "- game version: 1.60.0",
-      "# Part 2: Diagnostic rules that apply",
-      "RULES OF Graphics",
-      "# Part 3: Files with more detail",
     ].map((part) => text.indexOf(part));
     expect(
       order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1])),
     ).toBe(true);
   });
 
-  it("always includes rules that do not depend on a kind of device", () => {
-    const text: string = prompt(HEAD);
-    expect(text).toContain("RULES OF Graphics");
-    expect(text).toContain("RULES OF Network");
-  });
-
-  it("leaves out ANT+ and Bluetooth rules when the log has no such devices, and links to them", () => {
-    const text: string = prompt(HEAD);
-    expect(text).not.toContain("RULES OF ANT+ sensors");
-    expect(text).not.toContain("RULES OF Bluetooth sensors");
-    expect(text).toContain(
-      "The rules for ANT+ sensors and Bluetooth sensors are not included, because my log shows no such devices.",
-    );
-    expect(text).toContain(`- ${URL}ant-sensors.txt (rules: ANT+ sensors)`);
-    expect(text).toContain(`- ${URL}ant-sensors-fixes.txt`);
-    expect(text).toContain(
-      `- ${URL}bluetooth-sensors.txt (rules: Bluetooth sensors)`,
-    );
-  });
-
-  it("includes Bluetooth rules when a Bluetooth device was paired", () => {
-    const text: string = prompt(HEAD + BLE_DEVICE);
-    expect(text).toContain("RULES OF Bluetooth sensors");
-    expect(text).not.toContain("RULES OF ANT+ sensors");
-    expect(text).toContain(
-      "The rules for ANT+ sensors are not included, because my log shows no such devices.",
-    );
-    expect(text).not.toContain("(rules: Bluetooth sensors)");
-  });
-
-  it("includes ANT+ rules when the log has ANT+ activity", () => {
-    const text: string = prompt(HEAD + ANT_DEVICE);
-    expect(text).toContain("RULES OF ANT+ sensors");
-    expect(text).not.toContain("(rules: ANT+ sensors)");
-  });
-
-  it("says nothing about left-out rules when every section applies", () => {
+  it("is short: links, never the rules or fixes themselves", () => {
     const text: string = prompt(HEAD + BLE_DEVICE + ANT_DEVICE);
-    expect(text).not.toContain("are not included");
-    expect(text).not.toContain("Rules not included in this message");
-  });
-
-  it("links the fix files of the included rules, and never embeds the fix steps", () => {
-    const text: string = prompt(HEAD);
-    expect(text).toContain(
-      `- ${URL}graphics-and-cpu-gpu-performance-fixes.txt`,
-    );
-    expect(text).toContain(`- ${URL}network-fixes.txt`);
+    expect(text).not.toContain("RULES OF");
     expect(text).not.toContain("FIXES OF");
+    expect(text.length).toBeLessThan(5000);
   });
 
-  it("tells the chatbot not to make things up", () => {
+  it("always links rules that do not depend on a kind of device", () => {
+    const main: string = mainPart(prompt(HEAD));
+    expect(main).toContain(`- ${URL}graphics-and-cpu-gpu-performance.txt`);
+    expect(main).toContain(`- ${URL}network.txt`);
+    expect(main).toContain(`- ${URL}network-fixes.txt`);
+  });
+
+  it("sets aside ANT+ and Bluetooth files when the log has no such devices", () => {
     const text: string = prompt(HEAD);
+    const main: string = mainPart(text);
+    expect(main).not.toContain("ant-sensors");
+    expect(main).not.toContain("bluetooth-sensors");
     expect(text).toContain(
-      "Report a problem only when a rule's trigger is met",
+      "My log shows no ANT+ sensors or Bluetooth sensors, so you do not need these files now. They are here in case I ask about them later:",
     );
+    const later: string = text.slice(main.length, text.indexOf("## System"));
+    for (const name of [
+      "ant-sensors.txt",
+      "ant-sensors-fixes.txt",
+      "bluetooth-sensors.txt",
+      "bluetooth-sensors-fixes.txt",
+    ]) {
+      expect(later).toContain(`- ${URL}${name}`);
+    }
+  });
+
+  it("links Bluetooth rules when a Bluetooth device was paired", () => {
+    const text: string = prompt(HEAD + BLE_DEVICE);
+    expect(mainPart(text)).toContain(`- ${URL}bluetooth-sensors.txt`);
+    expect(mainPart(text)).not.toContain("ant-sensors");
+    expect(text).toContain("My log shows no ANT+ sensors, so");
+  });
+
+  it("links ANT+ rules when the log has ANT+ activity", () => {
+    const text: string = prompt(HEAD + ANT_DEVICE);
+    expect(mainPart(text)).toContain(`- ${URL}ant-sensors.txt`);
+    expect(mainPart(text)).toContain(`- ${URL}ant-sensors-fixes.txt`);
+  });
+
+  it("sets nothing aside when every section applies", () => {
+    expect(prompt(HEAD + BLE_DEVICE + ANT_DEVICE)).not.toContain(
+      "so you do not need these files now",
+    );
+  });
+
+  it("asks for problems only, by rule title, and no guessing", () => {
+    const text: string = prompt(HEAD);
+    expect(text).toContain("there is no need to list the rules that pass");
+    expect(text).toContain("Refer to a rule by its title.");
     expect(text).toContain(
-      "Do not add problems, thresholds or causes from your own knowledge",
+      "If you could not open one of these links, tell me which one rather than guessing what it says.",
     );
-    expect(text).toContain('ends with a line that starts "END OF FILE"');
-    expect(text).toContain("do not fill the gap from memory");
-    expect(text).toContain("say the rule could not be checked");
-    // repeated after the rules, which are long
-    expect(
-      text.trimEnd().endsWith("any file you could not read to the end."),
-    ).toBe(true);
   });
 });

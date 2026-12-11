@@ -67,8 +67,8 @@ function packFixes(fixes: string[]): string[][] {
 /**
  * Splits DIAGNOSTICS.txt into small files a chatbot can read whole: for each
  * section, one file of rules and one or more files with the steps for the
- * fixes those rules name. In the rules, the research notes are left out and
- * each fix names the file its steps are in.
+ * fixes those rules name. In the rules, the research notes and the rule ids
+ * are left out and each fix names the file its steps are in.
  */
 function splitDiagnostics(markdown: string): DiagnosticsSection[] {
   const credit: string =
@@ -125,6 +125,9 @@ function splitDiagnostics(markdown: string): DiagnosticsSection[] {
       );
 
       const rules: string = body
+        // `graphics-low-fps-critical` · priority **critical** · ...
+        // the id means nothing to a rider, and chatbots repeat it
+        .replace(/^`[a-z0-9-]+` · (?=priority )/gm, "")
         .replace(/^\*\*Research notes[^\n]*\n(?:\s*\n|>[^\n]*\n)*/gm, "")
         .replace(FIX_LINK, (_: string, name: string, fixId: string) => {
           const inFile: string | undefined = fileOfFix.get(fixId);
@@ -150,4 +153,4 @@ function splitDiagnostics(markdown: string): DiagnosticsSection[] {
     });
 }
 
-export { splitDiagnostics, END_OF_FILE };
+export { splitDiagnostics };
