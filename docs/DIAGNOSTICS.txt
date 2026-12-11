@@ -38,11 +38,13 @@ Copyright © 2015–2026 Mike Hanney. Licensed under [CC BY-SA 4.0](https://crea
 > - Hardware capability mismatches
 
 A correlation check written as `fps` vs `udp_stc` uses the `fps vs udp_stc correlation` line of the
-summary. It is measured over the first 30 minutes of an activity, or over the whole ride when only
-that meets the check; the line says which. It needs at least 20 one-minute samples. An inverse
-check with threshold 0.35 is met when that coefficient is -0.35 or lower. The two fps averages on the same line (busiest and
-quietest third of minutes for server-to-client packets) show how large the drop is; a strong
-coefficient with almost no difference between them is not a real frame rate drop.
+summary, which ends with `check met` or `check not met`. A rule with this check applies only when
+the line says `check met`. It is measured over the first 30 minutes of an activity, or over the
+whole ride when only that meets the check; the line says which. It needs at least 20 one-minute
+samples. The check is met when the coefficient is -0.35 or lower and frame rate is at least 5%
+lower in the busiest third of minutes (for server-to-client packets) than in the quietest third.
+A frame rate held steady by vsync or a frame rate cap, such as a constant 59 or 60, is not a drop
+and does not meet the check, however strong the coefficient.
 
 ### Critical FPS Performance Issues
 

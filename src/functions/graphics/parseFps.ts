@@ -21,8 +21,9 @@ function parseFps(input: string[]): Fps {
   const fpsStats: ReturnType<typeof calculateColumnStats> =
     calculateColumnStats(fps.points, 1);
 
-  fps.min = fpsStats.min;
-  fps.max = fpsStats.max;
+  // the statistics are whole frames; the points keep the logged decimals
+  fps.min = fpsStats.min === undefined ? undefined : Math.round(fpsStats.min);
+  fps.max = fpsStats.max === undefined ? undefined : Math.round(fpsStats.max);
   fps.avg = isNaN(fpsStats.avg) ? NaN : Math.round(fpsStats.avg);
   fps.pc1 = isNaN(fpsStats.percentile(1))
     ? NaN

@@ -7,6 +7,7 @@ import {
   correlateFpsWithUdp,
   fpsByRoute,
   FpsUdpCorrelation,
+  INVERSE_CORRELATION_THRESHOLD,
   RouteFps,
 } from "./activityStats";
 
@@ -45,6 +46,16 @@ function deviceList(devices: DevicePairing[] | undefined): string {
     .join("; ");
 }
 
+/** Says plainly whether the fps vs udp_stc check is met, so it is not left to judgement. */
+function correlationVerdict(correlated: FpsUdpCorrelation): string {
+  if (correlated.met) {
+    return "check met";
+  }
+  return correlated.coefficient <= INVERSE_CORRELATION_THRESHOLD
+    ? "check not met: frame rate is steady, not dropping (as with vsync or a frame rate cap)"
+    : "check not met";
+}
+
 function summarizeActivity(activity: Activity, index: number): string[] {
   const lines: string[] = [
     "",
@@ -77,7 +88,7 @@ function summarizeActivity(activity: Activity, index: number): string[] {
   lines.push(
     "- fps vs udp_stc correlation" +
       (correlated
-        ? ` (${correlated.window}): ${correlated.coefficient}, from ${correlated.samples} one-minute samples; fps averaged ${correlated.fpsWhenBusiest} in the busiest third of minutes and ${correlated.fpsWhenQuietest} in the quietest third`
+        ? ` (${correlated.window}): ${correlated.coefficient}, from ${correlated.samples} one-minute samples; fps averaged ${correlated.fpsWhenBusiest} in the busiest third of minutes and ${correlated.fpsWhenQuietest} in the quietest third; ${correlationVerdict(correlated)}`
         : ": not enough data"),
   );
 
