@@ -3,6 +3,7 @@ import {
   parseSession,
   Session,
   EntryType,
+  MappedEntries,
   parseSystem,
   parseActivities,
   System,
@@ -117,12 +118,10 @@ function parseLog(
 // Synchronous implementation (original logic)
 function parseLogSync(log: string, id: string): Report {
   const logEntries: string[] = epochify(normalize(log));
-  const mappedEntries: Map<EntryType, string[]> = mapEntries(logEntries);
-  const bleLines: string[] = mappedEntries.get(EntryType.BLE) as string[];
+  const mappedEntries: MappedEntries = mapEntries(logEntries);
+  const bleLines: string[] = mappedEntries[EntryType.BLE];
 
-  const system: System = parseSystem(
-    mappedEntries.get(EntryType.OTHER) as string[],
-  );
+  const system: System = parseSystem(mappedEntries[EntryType.OTHER]);
   const session: Session = parseSession(logEntries);
 
   session.antDevices = parseAntDevices(mappedEntries);
@@ -142,9 +141,7 @@ function parseLogSync(log: string, id: string): Report {
     PairingType.BLE_LAN,
   );
 
-  session.zpDevices = parseZpDevices(
-    mappedEntries.get(EntryType.ZP_OVER_IP) as string[],
-  );
+  session.zpDevices = parseZpDevices(mappedEntries[EntryType.ZP_OVER_IP]);
 
   const activities: Activity[] = parseActivities(
     logEntries,
@@ -156,11 +153,11 @@ function parseLogSync(log: string, id: string): Report {
       activity.logStartLineIndex,
       activity.logEndLineIndex,
     );
-    const mappedEntries: Map<EntryType, string[]> = mapEntries(logSlice);
-    const bleLines: string[] = mappedEntries.get(EntryType.BLE) as string[];
-    const ftmsLines: string[] = mappedEntries.get(EntryType.FTMS) as string[];
-    const antLines: string[] = mappedEntries.get(EntryType.ANT) as string[];
-    const netLines: string[] = mappedEntries.get(EntryType.NETWORK) as string[];
+    const mappedEntries: MappedEntries = mapEntries(logSlice);
+    const bleLines: string[] = mappedEntries[EntryType.BLE];
+    const ftmsLines: string[] = mappedEntries[EntryType.FTMS];
+    const antLines: string[] = mappedEntries[EntryType.ANT];
+    const netLines: string[] = mappedEntries[EntryType.NETWORK];
 
     // Create xaxis for internal timestamp matching (needed for ANT device pairing)
     // timeAxis now returns DataSeries with either points or compressed format
@@ -171,7 +168,7 @@ function parseLogSync(log: string, id: string): Report {
       MILLISECONDS_IN_A_SECOND,
     );
 
-    activity.fps = parseFps(mappedEntries.get(EntryType.FPS) as string[]);
+    activity.fps = parseFps(mappedEntries[EntryType.FPS]);
     activity.antDisconnects = parseAntDisconnects(antLines);
     activity.antFetTransferFails = parseAntFetTransferFails(antLines);
 
@@ -215,7 +212,7 @@ function parseLogSync(log: string, id: string): Report {
         const seriesName: string = `Channel ${channelId} - ${title.join(", then ")}`;
         activity.antRxFailures.push(
           parseRxFails(
-            mappedEntries.get(EntryType.ANT) as string[],
+            mappedEntries[EntryType.ANT],
             channelId,
             seriesName,
             dataSeriesToPoints(activity.xaxis),
@@ -287,8 +284,8 @@ async function parseLogAsync(
     );
 
     const logEntries: string[] = epochify(normalize(log));
-    const mappedEntries: Map<EntryType, string[]> = mapEntries(logEntries);
-    const bleLines: string[] = mappedEntries.get(EntryType.BLE) as string[];
+    const mappedEntries: MappedEntries = mapEntries(logEntries);
+    const bleLines: string[] = mappedEntries[EntryType.BLE];
 
     // Stage 2: Parse system and session
     await progressManager.reportProgress(
@@ -298,9 +295,7 @@ async function parseLogAsync(
       "system_session",
     );
 
-    const system: System = parseSystem(
-      mappedEntries.get(EntryType.OTHER) as string[],
-    );
+    const system: System = parseSystem(mappedEntries[EntryType.OTHER]);
     const session: Session = parseSession(logEntries);
 
     // Stage 3: Parse device information
@@ -328,9 +323,7 @@ async function parseLogAsync(
       PairingType.BLE_LAN,
     );
 
-    session.zpDevices = parseZpDevices(
-      mappedEntries.get(EntryType.ZP_OVER_IP) as string[],
-    );
+    session.zpDevices = parseZpDevices(mappedEntries[EntryType.ZP_OVER_IP]);
 
     // Stage 4: Parse activities
     await progressManager.reportProgress(
@@ -368,13 +361,11 @@ async function parseLogAsync(
         activity.logStartLineIndex,
         activity.logEndLineIndex,
       );
-      const mappedEntries: Map<EntryType, string[]> = mapEntries(logSlice);
-      const bleLines: string[] = mappedEntries.get(EntryType.BLE) as string[];
-      const ftmsLines: string[] = mappedEntries.get(EntryType.FTMS) as string[];
-      const antLines: string[] = mappedEntries.get(EntryType.ANT) as string[];
-      const netLines: string[] = mappedEntries.get(
-        EntryType.NETWORK,
-      ) as string[];
+      const mappedEntries: MappedEntries = mapEntries(logSlice);
+      const bleLines: string[] = mappedEntries[EntryType.BLE];
+      const ftmsLines: string[] = mappedEntries[EntryType.FTMS];
+      const antLines: string[] = mappedEntries[EntryType.ANT];
+      const netLines: string[] = mappedEntries[EntryType.NETWORK];
 
       // Create xaxis for internal timestamp matching (needed for ANT device pairing)
       // timeAxis now returns DataSeries with either points or compressed format
@@ -385,7 +376,7 @@ async function parseLogAsync(
         MILLISECONDS_IN_A_SECOND,
       );
 
-      activity.fps = parseFps(mappedEntries.get(EntryType.FPS) as string[]);
+      activity.fps = parseFps(mappedEntries[EntryType.FPS]);
       activity.antDisconnects = parseAntDisconnects(antLines);
       activity.antFetTransferFails = parseAntFetTransferFails(antLines);
 
@@ -429,7 +420,7 @@ async function parseLogAsync(
           const seriesName: string = `Channel ${channelId} - ${title.join(", then ")}`;
           activity.antRxFailures.push(
             parseRxFails(
-              mappedEntries.get(EntryType.ANT) as string[],
+              mappedEntries[EntryType.ANT],
               channelId,
               seriesName,
               dataSeriesToPoints(activity.xaxis),

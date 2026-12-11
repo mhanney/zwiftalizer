@@ -1,4 +1,4 @@
-import { EntryType } from "../../types/entryType";
+import { EntryType, MappedEntries } from "../../types/entryType";
 import { Hash } from "../../types/hash";
 import { MAX_ANT_CHANNELS, UNKNOWN } from "../../constants";
 import { CHANNEL_ID, DEVICE_ID, Expressions } from "../extractor/expressions";
@@ -6,10 +6,8 @@ import getMatchAllGroups from "../extractor/getMatchAllGroups";
 import { DevicePairing } from "../../types/devicePairing";
 import { PairingType } from "../../types/pairingType";
 
-function parseAntDevices(
-  mappedEntries: Map<EntryType, string[]>,
-): DevicePairing[] {
-  const antLines: string[] = mappedEntries.get(EntryType.ANT) as string[];
+function parseAntDevices(mappedEntries: MappedEntries): DevicePairing[] {
+  const antLines: string[] = mappedEntries[EntryType.ANT];
   //const devicePairings: DevicePairing[] = [];
 
   const devicePairingsHash: Hash<DevicePairing[]> = {};
@@ -17,9 +15,8 @@ function parseAntDevices(
 
   let channel: number = 1;
 
-  const antDevicePairings: string[] = mappedEntries.get(
-    EntryType.ANT_DEVICE_PAIRINGS,
-  ) as string[];
+  const antDevicePairings: string[] =
+    mappedEntries[EntryType.ANT_DEVICE_PAIRINGS];
 
   while (channel <= MAX_ANT_CHANNELS) {
     const matches: string[][] = getMatchAllGroups(

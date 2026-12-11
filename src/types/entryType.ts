@@ -1,14 +1,16 @@
+/** The bucket a log line is sorted into. See getEntryType for the rules. */
 enum EntryType {
   ANT,
   ANT_DEVICE_PAIRINGS,
-  ANT_DEVICE_MODEL,
   BLE,
   ZP_OVER_IP,
   NETWORK,
   FPS,
   FTMS,
-  // GROUP_EVENTS,
   OTHER,
 }
 
-export { EntryType };
+/** Log lines grouped by bucket; every bucket is present, possibly empty. */
+type MappedEntries = Record<EntryType, string[]>;
+
+export { EntryType, MappedEntries };

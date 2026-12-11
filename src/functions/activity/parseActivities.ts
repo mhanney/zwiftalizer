@@ -1,7 +1,7 @@
 import { formatUtcDateTime } from "../format/utcTime";
 import { MILLISECONDS_IN_A_SECOND, UNKNOWN } from "../../constants";
 import { Activity } from "../../types/activity";
-import { EntryType } from "../../types/entryType";
+import { EntryType, MappedEntries } from "../../types/entryType";
 import { Expressions } from "../extractor/expressions";
 import { Worlds } from "../../types/worlds";
 import getMatch from "../extractor/getMatch";
@@ -182,26 +182,22 @@ function parseActivities(
       activity.logStartLineIndex,
       activity.logEndLineIndex,
     );
-    const mappedEntries: Map<EntryType, string[]> = mapEntries(
-      currentActivityLogSlice,
-    );
+    const mappedEntries: MappedEntries = mapEntries(currentActivityLogSlice);
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const routeSetInEvent: number = getMatch(
-      mappedEntries.get(EntryType.OTHER) as string[],
+      mappedEntries[EntryType.OTHER],
       Expressions.routeInEvent,
     ) as number;
 
     const routeSetInDropInDialog: number = getMatch(
-      mappedEntries.get(EntryType.OTHER) as string[],
+      mappedEntries[EntryType.OTHER],
       Expressions.routeInDropInDialog,
     ) as number;
 
     // scan forward looking for set route entry
     if (routeSetInEvent !== undefined || routeSetInDropInDialog !== undefined) {
-      activity.route = findRoute(
-        mappedEntries.get(EntryType.OTHER) as string[],
-      );
+      activity.route = findRoute(mappedEntries[EntryType.OTHER]);
     }
 
     if (activity.route === undefined && previousActivity !== undefined) {
@@ -209,14 +205,10 @@ function parseActivities(
         previousActivity.logStartLineIndex,
         previousActivity.logEndLineIndex,
       );
-      const mappedEntries: Map<EntryType, string[]> =
-        mapEntries(previousLogSlice);
+      const mappedEntries: MappedEntries = mapEntries(previousLogSlice);
       // get the route by looking backwards to the previous activity
       // because chosing a route happens before loading the world for that route
-      activity.route = findRoute(
-        mappedEntries.get(EntryType.OTHER) as string[],
-        true,
-      );
+      activity.route = findRoute(mappedEntries[EntryType.OTHER], true);
     }
 
     activity.startTime = formatUtcDateTime(activity.startTimestampMilliseconds);
