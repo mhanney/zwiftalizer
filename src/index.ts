@@ -8,6 +8,7 @@ export * from "./types/devicePairing";
 export * from "./types/report";
 export * from "./types/fps";
 export * from "./types/activity";
+export * from "./types/routeSegment";
 export * from "./functions/session/parseSession";
 export * from "./functions/activity/parseActivities";
 export * from "./functions/system/parseSystem";

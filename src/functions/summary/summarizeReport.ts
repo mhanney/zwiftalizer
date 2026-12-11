@@ -3,6 +3,7 @@ import { Activity } from "../../types/activity";
 import { DataSeries } from "../../types/dataSeries";
 import { DevicePairing } from "../../types/devicePairing";
 import { UNKNOWN } from "../../constants";
+import { timeByRoute } from "../activity/parseRoutes";
 
 /** Activities beyond this many (most recent kept) are omitted to keep the summary short. */
 const MAX_ACTIVITIES: number = 10;
@@ -45,6 +46,13 @@ function summarizeActivity(activity: Activity, index: number): string[] {
     `## Activity ${index}: ${tidy(activity.world)} (worldId ${activity.worldId})` +
       `${activity.route ? `, route ${tidy(activity.route)}` : ""}, ${minutes(activity.durationSeconds)}`,
   ];
+
+  const routeTimes: [string, number][] = timeByRoute(activity.routes ?? []);
+  if (routeTimes.length > 1) {
+    lines.push(
+      `- routes ridden: ${routeTimes.map(([name, seconds]: [string, number]) => `${tidy(name)} ${minutes(seconds)}`).join("; ")}`,
+    );
+  }
 
   const fps: Activity["fps"] = activity.fps;
   lines.push(

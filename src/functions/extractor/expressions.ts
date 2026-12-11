@@ -21,11 +21,10 @@ const gpuVendor: RegExp = /^\[[^\]]*\]\s+?graphics\s+?vendor:\s+([\w]*).*$/i;
 const gpuRenderer: RegExp = /^\[[^\]]*\]\s+?graphics\s+?renderer:\s+?([^<]*)$/i;
 const ram: RegExp = /^\[[^\]]*\]\s+?ram:\s+([.\d\w]+)$/i;
 const platform: RegExp = /^\[[^\]]*\]\s*device\s*:\s*(.*)$/i;
-const route: RegExp = /^\[[^\]]*\]\s+setting\s+route:\s+(.*)$/i;
-const routeInEvent: RegExp =
-  /^\[([^\]]*)\]\s+trying\s+to\s+setroute\(\)\s+in\s+an\s+event$/i;
-const routeInDropInDialog: RegExp =
-  /^\[([^\]]*)\]\s+select\s+route\s+in\s+dropin\s+dialog\s+constructor$/i;
+// Current logs:  [ts] INFO LEVEL: [Route] Setting Route:   Tempus Fugit
+// Older logs:    [ts] Setting Route:   Greater London Flat
+const route: RegExp =
+  /^\[([^\]]*)\]\s+(?:INFO LEVEL:\s+\[Route\]\s+)?setting\s+route:\s+(.*)$/i;
 const profile: RegExp =
   /^\[[^\]]*\]\s+?using\s+?([\w]*)\s+?graphics\s+?profile$/i;
 const resolution: RegExp =
@@ -273,21 +272,9 @@ class Expressions {
     returnType: MatchReturnType.STRING,
   };
 
-  public static routeInEvent: Extractor = {
-    expression: routeInEvent,
-    matchIndex: 1,
-    returnType: MatchReturnType.NUMBER,
-  };
-
-  public static routeInDropInDialog: Extractor = {
-    expression: routeInDropInDialog,
-    matchIndex: 1,
-    returnType: MatchReturnType.NUMBER,
-  };
-
   public static route: Extractor = {
     expression: route,
-    matchIndex: 1,
+    matchIndex: 2,
     returnType: MatchReturnType.STRING,
   };
 

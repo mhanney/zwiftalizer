@@ -13,9 +13,9 @@ describe("isZwiftLog", () => {
   });
 
   it("rejects timestamped lines from some other program", () => {
-    expect(isZwiftLog(parseLog("[10:00:00] started\n[10:00:01] done", "x"))).toBe(
-      false,
-    );
+    expect(
+      isZwiftLog(parseLog("[10:00:00] started\n[10:00:01] done", "x")),
+    ).toBe(false);
   });
 
   it("accepts a log with a game version", () => {
@@ -77,5 +77,36 @@ describe("summarizeReport fps line", () => {
     );
     expect(summary).toContain("- fps: avg 60");
     expect(summary).not.toMatch(/vsync/i);
+  });
+});
+
+describe("summarizeReport routes", () => {
+  const head: string =
+    "[10:00:00] Log Time: 10:00:00 2024-01-15\n[10:00:05] GAME_LoadLevel()  worldID = 1\n";
+
+  it("names the route in the activity heading", () => {
+    const summary: string = summarizeReport(
+      parseLog(
+        `${head}[10:00:20] INFO LEVEL: [Route] Setting Route:   Tempus Fugit\n[11:00:00] x`,
+        "x",
+      ),
+      "https://example.com/d",
+    );
+    expect(summary).toContain("route Tempus Fugit");
+    expect(summary).not.toContain("routes ridden");
+  });
+
+  it("lists time on each route when there was more than one", () => {
+    const summary: string = summarizeReport(
+      parseLog(
+        `${head}[10:00:20] INFO LEVEL: [Route] Setting Route:   Bigger Loop\n[10:10:20] INFO LEVEL: [Route] Setting Route:   Volcano Flat\n[11:00:20] x`,
+        "x",
+      ),
+      "https://example.com/d",
+    );
+    expect(summary).toContain("route Volcano Flat");
+    expect(summary).toContain(
+      "- routes ridden: Volcano Flat 50 min; Bigger Loop 10 min",
+    );
   });
 });

@@ -1,22 +1,12 @@
 import { formatUtcDateTime } from "../format/utcTime";
-import { MILLISECONDS_IN_A_SECOND, UNKNOWN } from "../../constants";
+import { MILLISECONDS_IN_A_SECOND } from "../../constants";
 import { Activity } from "../../types/activity";
-import { EntryType, MappedEntries } from "../../types/entryType";
 import { Expressions } from "../extractor/expressions";
 import { Worlds } from "../../types/worlds";
 import getMatch from "../extractor/getMatch";
 import humanizeDuration from "../format/humanizeDuration";
 import toHoursMinutesSeconds from "../format/toHoursMinutesSeconds";
-import mapEntries from "../prep/mapEntries";
-
-/** First (or, in reverse, last) "Setting Route:" entry; undefined if there is none. */
-function findRoute(
-  entries: string[],
-  reverse: boolean = false,
-): string | undefined {
-  const route: string = getMatch(entries, Expressions.route, reverse) as string;
-  return route === UNKNOWN ? undefined : route;
-}
+import { mainRoute, parseRoutes } from "./parseRoutes";
 
 function parseActivities(
   input: string[],
@@ -41,6 +31,7 @@ function parseActivities(
         worldId,
         world: Worlds.get(worldId) as string,
         route: undefined,
+        routes: [],
         startTime: undefined,
         startTimestampMilliseconds: time,
         endTimestampMilliseconds: 0,
@@ -166,50 +157,21 @@ function parseActivities(
   previousActivity = undefined;
 
   activities.forEach((activity: Activity) => {
-    // scan forward looking for Trying to SetRoute() in an event
-    // or scan forward looking for "Select Route in DropIn Dialog Constructor"
-    // if found, scan for Setting Route: forward in the current activity slice
-    // else, use previous activity slice and scan backwards
-
-    // [20:57:07] Setting route to event-specified route.
-    // [20:57:07] Trying to SetRoute() in an event
-    // [20:57:07] Setting Route:   Greater London Flat
-
-    // [19:28:02] Select Route in DropIn Dialog Constructor
-    // [19:28:02] Setting Route:   Knickerbocker
-
-    const currentActivityLogSlice: string[] = input.slice(
-      activity.logStartLineIndex,
-      activity.logEndLineIndex,
-    );
-    const mappedEntries: MappedEntries = mapEntries(currentActivityLogSlice);
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const routeSetInEvent: number = getMatch(
-      mappedEntries[EntryType.OTHER],
-      Expressions.routeInEvent,
-    ) as number;
-
-    const routeSetInDropInDialog: number = getMatch(
-      mappedEntries[EntryType.OTHER],
-      Expressions.routeInDropInDialog,
-    ) as number;
-
-    // scan forward looking for set route entry
-    if (routeSetInEvent !== undefined || routeSetInDropInDialog !== undefined) {
-      activity.route = findRoute(mappedEntries[EntryType.OTHER]);
-    }
-
-    if (activity.route === undefined && previousActivity !== undefined) {
-      const previousLogSlice: string[] = input.slice(
+    let previousLines: string[] = [];
+    if (previousActivity !== undefined) {
+      previousLines = input.slice(
         previousActivity.logStartLineIndex,
         previousActivity.logEndLineIndex,
       );
-      const mappedEntries: MappedEntries = mapEntries(previousLogSlice);
-      // get the route by looking backwards to the previous activity
-      // because chosing a route happens before loading the world for that route
-      activity.route = findRoute(mappedEntries[EntryType.OTHER], true);
     }
+
+    activity.routes = parseRoutes(
+      input.slice(activity.logStartLineIndex, activity.logEndLineIndex),
+      previousLines,
+      activity.startTimestampMilliseconds,
+      activity.endTimestampMilliseconds,
+    );
+    activity.route = mainRoute(activity.routes);
 
     activity.startTime = formatUtcDateTime(activity.startTimestampMilliseconds);
     activity.endTime = formatUtcDateTime(activity.endTimestampMilliseconds);

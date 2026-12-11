@@ -4,13 +4,17 @@ import { GroupEvent } from "./groupEvent";
 import { RxFails } from "./rxFails";
 import { UdpDataSeries } from "./udpDataSeries";
 import { BleDisconnectSeries } from "./bleDisconnect";
+import { RouteSegment } from "./routeSegment";
 
 interface Activity {
   logStartLineIndex: number;
   logEndLineIndex: number;
   worldId: number;
   world: string;
+  /** The route ridden for the longest; see routes for all of them. */
   route: string | undefined;
+  /** Routes ridden, in order. One activity can cover several. */
+  routes: RouteSegment[];
   startTime: string | undefined;
   startTimestampMilliseconds: number;
   endTimestampMilliseconds: number;

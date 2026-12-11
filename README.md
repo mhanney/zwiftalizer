@@ -12,7 +12,7 @@ The Zwift `Log.txt` parser that powered Zwiftalizer (2016–2026), written in Ty
 - Zwift Protocol over network: devices paired with `[ZP_OVER_IP]`, such as a KICKR CORE on Wi-Fi
   or ethernet. (Zwift Play, Click and Ride controllers pair over Bluetooth and are listed there.)
 - Network: UDP metrics, latency threshold tests, world clock offsets
-- Activities: start/end times and worlds
+- Activities: start/end times, worlds and the routes ridden
 
 `src/functions/extractor/expressions.ts` is the most reusable part. It holds the regexes and
 covers log format changes from 2016 to 2026, including the older `ANT  :` / `BLE  :` line
