@@ -7,7 +7,8 @@ effort with no promised response time.
 
 - **Parser fixes** when Zwift changes the `Log.txt` format and something stops being detected.
 - **Diagnostic rule fixes** in `docs/DIAGNOSTICS.txt`: wrong thresholds, outdated advice, new
-  hardware.
+  hardware. Edit that file only; the files in `docs/diagnostics/` are generated from it by the
+  build and are not committed.
 - **Rider page fixes** in `docs/index.html`: clearer instructions, accessibility, browser bugs.
 
 Please open an issue before starting anything bigger, such as new features or new dependencies.

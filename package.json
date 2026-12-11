@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "lint": "eslint \"src/**/*.ts\" --ignore-pattern \"**/*.spec.ts\"",
-    "build:site": "cp dist/zwiftalizer.mjs docs/"
+    "build:site": "cp dist/zwiftalizer.mjs docs/ && node scripts/split-diagnostics.mjs"
   },
   "keywords": [
     "zwift",

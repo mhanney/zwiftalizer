@@ -3,8 +3,6 @@ import { Report } from "../../types/report";
 import { Activity } from "../../types/activity";
 import { PlatformType } from "../../types/platforms";
 
-const URL: string = "https://example.com/DIAGNOSTICS.txt";
-
 function series(points: [number, number][] = []): {
   columns: string[];
   points: [number, number][];
@@ -110,14 +108,13 @@ function makeReport(activities: Activity[]): Report {
 
 describe("summarizeReport", () => {
   it("leaves out personal data", () => {
-    const summary: string = summarizeReport(makeReport([makeActivity()]), URL);
+    const summary: string = summarizeReport(makeReport([makeActivity()]));
     expect(summary).not.toContain("rider@example.com");
     expect(summary).not.toContain("987654");
   });
 
-  it("includes the rules link and system details", () => {
-    const summary: string = summarizeReport(makeReport([makeActivity()]), URL);
-    expect(summary).toContain(URL);
+  it("includes system details", () => {
+    const summary: string = summarizeReport(makeReport([makeActivity()]));
     expect(summary).toContain("- gpu: NVIDIA GeForce GTX 1650");
     expect(summary).toContain("- system.resolution: 2160p");
     expect(summary).toContain("- system.profile (graphics profile): ultra");
@@ -130,7 +127,6 @@ describe("summarizeReport", () => {
     );
     const summary: string = summarizeReport(
       makeReport([makeActivity({ worldId: 0, world: "Menu" }), ...rides]),
-      URL,
     );
     expect(summary).not.toContain("Menu");
     expect(summary).not.toContain("route-1,");
@@ -150,7 +146,6 @@ describe("summarizeReport", () => {
           ]),
         }),
       ]),
-      URL,
     );
     expect(summary).toContain(
       "- networkDisconnectsUdp: 3 (2 lasting 6s or more, totalling 18s; longest 10s)",
@@ -172,7 +167,7 @@ describe("summarizeReport", () => {
         deliberateDisconnects: 1,
       },
     };
-    const summary: string = summarizeReport(makeReport([activity]), URL);
+    const summary: string = summarizeReport(makeReport([activity]));
     expect(summary).toContain("- bleDisconnects: 2 error, 1 deliberate");
     expect(summary).toContain("- bleDisconnects by device: KICKR 2");
     expect(summary).not.toContain("HRM 1");

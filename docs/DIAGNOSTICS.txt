@@ -8,13 +8,6 @@ rule was designed to check, in the author's words. Field names (e.g. `antRxFailu
 `parseLog()` in this repo, plus a few derived values: `fps.*` (FPS statistics),
 `hardwareInfo.*` (CPU/GPU/platform classification) and `SensorMetrics.*`.
 
-A correlation check written as `fps` vs `udp_stc` uses the `fps vs udp_stc correlation` line of the
-summary. It is measured over the first 30 minutes of an activity, or over the whole ride when only
-that meets the check; the line says which. It needs at least 20 one-minute samples. An inverse
-check with threshold 0.35 is met when that coefficient is -0.35 or lower. The two fps averages on the same line (busiest and
-quietest third of minutes for server-to-client packets) show how large the drop is; a strong
-coefficient with almost no difference between them is not a real frame rate drop.
-
 **Using it with an AI assistant:** give it your `Log.txt` (or the JSON from `parseLog()`) and this
 file, and ask it to check each rule's trigger against the log and recommend fixes.
 
@@ -43,6 +36,13 @@ Copyright © 2015–2026 Mike Hanney. Licensed under [CC BY-SA 4.0](https://crea
 > - Network-induced FPS drops (UDP packet processing overhead)
 > - Low FPS detection
 > - Hardware capability mismatches
+
+A correlation check written as `fps` vs `udp_stc` uses the `fps vs udp_stc correlation` line of the
+summary. It is measured over the first 30 minutes of an activity, or over the whole ride when only
+that meets the check; the line says which. It needs at least 20 one-minute samples. An inverse
+check with threshold 0.35 is met when that coefficient is -0.35 or lower. The two fps averages on the same line (busiest and
+quietest third of minutes for server-to-client packets) show how large the drop is; a strong
+coefficient with almost no difference between them is not a real frame rate drop.
 
 ### Critical FPS Performance Issues
 

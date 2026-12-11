@@ -15,4 +15,7 @@ export * from "./functions/system/parseSystem";
 export * from "./functions/ant/parseAntDevices";
 export * from "./functions/main/parseLog";
 export * from "./functions/summary/summarizeReport";
+export * from "./functions/summary/buildPrompt";
+export * from "./functions/diagnostics/splitDiagnostics";
+export * from "./types/diagnostics";
 export * from "./functions/summary/isZwiftLog";

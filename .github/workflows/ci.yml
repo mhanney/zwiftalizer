@@ -25,10 +25,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Reject a committed bundle
+      - name: Reject committed build output
         run: |
           if git ls-files --error-unmatch docs/zwiftalizer.mjs >/dev/null 2>&1; then
             echo "::error file=docs/zwiftalizer.mjs::The built bundle must not be committed. It is built from src/ by CI. Remove it with: git rm --cached docs/zwiftalizer.mjs"
+            exit 1
+          fi
+          if [ -n "$(git ls-files docs/diagnostics)" ]; then
+            echo "::error::docs/diagnostics/ must not be committed. It is generated from docs/DIAGNOSTICS.txt by the build. Remove it with: git rm -r --cached docs/diagnostics"
             exit 1
           fi
 

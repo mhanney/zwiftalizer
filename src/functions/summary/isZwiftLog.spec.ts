@@ -48,7 +48,6 @@ describe("summarizeReport with missing values", () => {
         "[10:00:00] Log Time: 10:00:00 2024-01-15\n[10:00:01] Game Version: 1.60.0",
         "x",
       ),
-      "https://example.com/DIAGNOSTICS.txt",
     );
     expect(summary).toContain("- system.resolution: unknown");
     expect(summary).not.toContain("Unknownp");
@@ -73,7 +72,6 @@ describe("summarizeReport fps line", () => {
         "[10:00:00] Log Time: 10:00:00 2024-01-15\n[10:00:03] GAME_LoadLevel() worldID = 1\n[10:00:04] FPS 60.2, 1, 2, 3\n[10:00:09] x",
         "x",
       ),
-      "https://example.com/DIAGNOSTICS.txt",
     );
     expect(summary).toContain("- fps: avg 60");
     expect(summary).not.toMatch(/vsync/i);
@@ -90,7 +88,6 @@ describe("summarizeReport routes", () => {
         `${head}[10:00:20] INFO LEVEL: [Route] Setting Route:   Tempus Fugit\n[11:00:00] x`,
         "x",
       ),
-      "https://example.com/d",
     );
     expect(summary).toContain("route Tempus Fugit");
     expect(summary).not.toContain("routes ridden");
@@ -102,7 +99,6 @@ describe("summarizeReport routes", () => {
         `${head}[10:00:20] INFO LEVEL: [Route] Setting Route:   Bigger Loop\n[10:10:20] INFO LEVEL: [Route] Setting Route:   Volcano Flat\n[11:00:20] x`,
         "x",
       ),
-      "https://example.com/d",
     );
     expect(summary).toContain("route Volcano Flat");
     expect(summary).toContain(

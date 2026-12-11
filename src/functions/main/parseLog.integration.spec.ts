@@ -29,11 +29,7 @@ describe("parseLog with Zwift Protocol devices", () => {
 
   it("lists the trainer paired over the network under zpDevices", () => {
     expect(
-      report.session.zpDevices?.map((d) => [
-        d.profile,
-        d.model,
-        d.pairingType,
-      ]),
+      report.session.zpDevices?.map((d) => [d.profile, d.model, d.pairingType]),
     ).toEqual([
       ["Cadence", "KICKR CORE 1A2B", PairingType.ZP_OVER_IP],
       ["Controllable Trainer", "KICKR CORE 1A2B", PairingType.ZP_OVER_IP],
@@ -63,7 +59,7 @@ describe("parseLog with Zwift Protocol devices", () => {
   });
 
   it("labels the devices as Zwift Protocol, not Zwift Play, in the summary", () => {
-    const summary: string = summarizeReport(report, "https://example.com/d");
+    const summary: string = summarizeReport(report);
     expect(summary).toContain(
       "- Zwift Protocol over network (Wi-Fi or ethernet) devices: Cadence: KICKR CORE 1A2B; Controllable Trainer: KICKR CORE 1A2B; Power: KICKR CORE 1A2B",
     );

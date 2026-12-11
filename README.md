@@ -41,14 +41,22 @@ npm run build
 |---|---|
 | `dist/zwiftalizer.mjs` | The whole parser as one JavaScript file with no dependencies. Works in browsers, Node, Deno, Bun. |
 | `dist/zwiftalizer-cli.mjs` | Command line: `node dist/zwiftalizer-cli.mjs Log.txt > report.json` |
-| `docs/` | The rider page and `DIAGNOSTICS.txt`, the diagnostic rules (markdown, saved as `.txt` because chatbots such as Gemini won't read `text/markdown` URLs). The build copies `zwiftalizer.mjs` here for the page to use; that copy is ignored by git. |
+| `docs/` | The rider page and `DIAGNOSTICS.txt`, the diagnostic rules (markdown, saved as `.txt` because chatbots such as Gemini won't read `text/markdown` URLs). The build copies `zwiftalizer.mjs` here for the page to use, and splits `DIAGNOSTICS.txt` into the small files in `docs/diagnostics/` (one of rules and one of fixes per section) that chatbots can read whole; both are ignored by git. |
 
 ```js
-import { parseLog, summarizeReport } from "./zwiftalizer.mjs";
+import { buildPrompt, parseLog, splitDiagnostics, summarizeReport } from "./zwiftalizer.mjs";
 
-const report = parseLog(logText, "some-id");          // full report (large)
-const text = summarizeReport(report, diagnosticsUrl); // short paste-ready summary
+const report = parseLog(logText, "some-id"); // full report (large)
+const summary = summarizeReport(report);     // the figures the rules are checked against
+
+// what the rider page copies: instructions, the summary, the rules that apply
+// to this log, and links to the fix steps and the rules that don't apply
+const sections = splitDiagnostics(diagnosticsText); // the text of docs/DIAGNOSTICS.txt
+const prompt = buildPrompt(report, sections, "https://example.com/diagnostics/");
 ```
+
+The rules are put in the pasted text, not linked, because chatbots fetch only the first part
+of a long page and then guess at the rest.
 
 The full report (and so the CLI's JSON output) includes `session.emailAddress` and
 `session.playerId` from the log. Remove them before sharing a report. The summary omits both.
