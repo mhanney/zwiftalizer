@@ -1,7 +1,6 @@
 import { Activity } from "../../types/activity";
 import { DiagnosticsFile, DiagnosticsSection } from "../../types/diagnostics";
 import { Report } from "../../types/report";
-import { END_OF_FILE } from "../diagnostics/splitDiagnostics";
 import { summarizeReport } from "./summarizeReport";
 
 function hasAntPlus(report: Report): boolean {
@@ -40,13 +39,13 @@ function applies(section: DiagnosticsSection, report: Report): boolean {
 }
 
 /**
- * The text a rider pastes into a chatbot: instructions, the log summary, the
- * diagnostic rules that apply to this log, and links to everything else.
+ * The text a rider pastes into a chatbot: a short request, links to the
+ * diagnostic rules that apply to this log and to their fixes, and the log
+ * summary.
  *
- * The rules are in the message itself because chatbots fetch only the start
- * of a long page, then guess at the rest. The steps for each fix, and the
- * rules for devices this rider does not have, stay behind links to small
- * files, and the instructions say what to do when a file cannot be read whole.
+ * It is kept short and links small files on purpose. Chatbots fetch only the
+ * start of a long page (so DIAGNOSTICS.txt is split by section), cut off a
+ * long paste, and would not open links that came at the end of one.
  *
  * @param sections DIAGNOSTICS.txt, split by splitDiagnostics
  * @param filesUrl where the split files are served from, ending in "/"
@@ -66,53 +65,31 @@ function buildPrompt(
     return `- ${filesUrl}${f.name}`;
   }
 
-  const instructions: string[] = [
-    "Please diagnose my Zwift setup, using only what is in this message and the files it links to. Part 1 is a summary of my Zwift log, made by the Zwiftalizer parser. Part 2 is the Zwiftalizer diagnostic rules that apply to it. Part 3 lists files with more detail.",
+  const lines: string[] = [
+    "Please diagnose my Zwift setup. Below is a summary of my Zwift log, produced by the Zwiftalizer parser.",
     "",
-    "How to answer:",
-    "1. Check the trigger of every rule in Part 2 against the numbers in Part 1. If a trigger needs a value Part 1 does not state (for example the CPU generation), work it out from what Part 1 does state and say that you did. If you cannot, say the rule could not be checked.",
-    "2. Report a problem only when a rule's trigger is met. Name the rule and quote the numbers from Part 1 that meet it. Do not add problems, thresholds or causes from your own knowledge. If no rule is triggered, say that the log shows no problem these rules detect.",
-    "3. Tell me, in plain language for a non-technical person, which problems apply and what to fix first. Name the fixes each triggered rule lists, in the order it lists them.",
-    "4. The steps for carrying out the fixes are not in this message. They are in the files in Part 3. Before you describe how to do a fix, open the file named beside it and read it to the end.",
-    `5. Every file in Part 3 ends with a line that starts "${END_OF_FILE}". If you cannot open a file, or what you got back does not contain that line, you have not read all of it. Tell me which file that was and give me its link. Do not describe what it says, and do not fill the gap from memory.`,
-  ];
-  if (leftOut.length > 0) {
-    instructions.push(
-      `6. The rules for ${leftOut.map((s: DiagnosticsSection) => s.title).join(" and ")} are not included, because my log shows no such devices. Do not assess those areas unless I ask and you have read their rules file in Part 3 to the end.`,
-    );
-  }
-
-  const links: string[] = [
-    "The steps for the fixes named in Part 2:",
+    "The Zwiftalizer diagnostic rules are in these files. Please read each one and check its rules against my summary:",
+    ...included.map((s: DiagnosticsSection) => link(s.rules)),
+    "",
+    "Tell me, in plain language for a non-technical person, which problems apply to my setup and what to fix first. Only tell me about the problems you find; there is no need to list the rules that pass. Refer to a rule by its title.",
+    "",
+    "The steps for each fix are in these files. Open the ones for the problems you found:",
     ...included.flatMap((s: DiagnosticsSection) => s.fixes.map(link)),
+    "",
+    "If you could not open one of these links, tell me which one rather than guessing what it says.",
   ];
   if (leftOut.length > 0) {
-    links.push(
+    lines.push(
       "",
-      "Rules not included in this message, and their fixes:",
+      `My log shows no ${leftOut.map((s: DiagnosticsSection) => s.title).join(" or ")}, so you do not need these files now. They are here in case I ask about them later:`,
       ...leftOut.flatMap((s: DiagnosticsSection) => [
-        `${link(s.rules)} (rules: ${s.title})`,
+        link(s.rules),
         ...s.fixes.map(link),
       ]),
     );
   }
 
-  return `${[
-    ...instructions,
-    "",
-    "# Part 1: Summary of my Zwift log",
-    "",
-    summarizeReport(report).trim(),
-    "",
-    "# Part 2: Diagnostic rules that apply",
-    "",
-    ...included.map((s: DiagnosticsSection) => s.rules.content),
-    "# Part 3: Files with more detail",
-    "",
-    ...links,
-    "",
-    "Now answer by following the numbered steps at the top of this message. Report only what the rules and my log support, and tell me about any file you could not read to the end.",
-  ].join("\n")}\n`;
+  return `${[...lines, "", summarizeReport(report).trim()].join("\n")}\n`;
 }
 
 export { buildPrompt };
