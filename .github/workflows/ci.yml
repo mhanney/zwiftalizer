@@ -1,6 +1,6 @@
 # Checks every pull request, and builds and deploys the rider page from main.
 #
-# The built bundle (docs/zwiftalizer.mjs) is never committed. It is built here
+# The built bundle (docs/trainerdx.mjs) is never committed. It is built here
 # from src/ and deployed straight to GitHub Pages, so the code riders run always
 # matches the reviewed source.
 name: CI
@@ -27,8 +27,8 @@ jobs:
 
       - name: Reject committed build output
         run: |
-          if git ls-files --error-unmatch docs/zwiftalizer.mjs >/dev/null 2>&1; then
-            echo "::error file=docs/zwiftalizer.mjs::The built bundle must not be committed. It is built from src/ by CI. Remove it with: git rm --cached docs/zwiftalizer.mjs"
+          if git ls-files --error-unmatch docs/trainerdx.mjs >/dev/null 2>&1; then
+            echo "::error file=docs/trainerdx.mjs::The built bundle must not be committed. It is built from src/ by CI. Remove it with: git rm --cached docs/trainerdx.mjs"
             exit 1
           fi
           if [ -n "$(git ls-files docs/diagnostics)" ]; then

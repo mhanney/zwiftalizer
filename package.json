@@ -2,15 +2,15 @@
   "name": "zwiftalizer-parser",
   "version": "3.1.3",
   "description": "Zwift log file parser from Zwiftalizer (2016-2026).",
-  "main": "dist/zwiftalizer.mjs",
+  "main": "dist/trainerdx.mjs",
   "scripts": {
     "build": "npm run build:lib && npm run build:cli && npm run build:site",
-    "build:lib": "esbuild src/index.ts --bundle --format=esm --platform=neutral --outfile=dist/zwiftalizer.mjs",
-    "build:cli": "esbuild src/cli.ts --bundle --format=esm --platform=node --outfile=dist/zwiftalizer-cli.mjs",
+    "build:lib": "esbuild src/index.ts --bundle --format=esm --platform=neutral --outfile=dist/trainerdx.mjs",
+    "build:cli": "esbuild src/cli.ts --bundle --format=esm --platform=node --outfile=dist/trainerdx-cli.mjs",
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "lint": "eslint \"src/**/*.ts\" --ignore-pattern \"**/*.spec.ts\"",
-    "build:site": "cp dist/zwiftalizer.mjs docs/ && node scripts/split-diagnostics.mjs"
+    "build:site": "cp dist/trainerdx.mjs docs/ && node scripts/split-diagnostics.mjs"
   },
   "keywords": [
     "zwift",
