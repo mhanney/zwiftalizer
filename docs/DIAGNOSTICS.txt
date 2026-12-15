@@ -1,4 +1,4 @@
-# Zwiftalizer diagnostics
+# TrainerDX diagnostics
 
 How Zwiftalizer turned a parsed Zwift `Log.txt` into a diagnosis: every rule the advanced
 analysis used (2023–2026), the thresholds that trigger it, what it means, and the fixes to try in order.

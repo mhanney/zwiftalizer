@@ -39,12 +39,12 @@ npm run build
 
 | Output | What it is |
 |---|---|
-| `dist/zwiftalizer.mjs` | The whole parser as one JavaScript file with no dependencies. Works in browsers, Node, Deno, Bun. |
-| `dist/zwiftalizer-cli.mjs` | Command line: `node dist/zwiftalizer-cli.mjs Log.txt > report.json` |
-| `docs/` | The rider page and `DIAGNOSTICS.txt`, the diagnostic rules (markdown, saved as `.txt` because chatbots such as Gemini won't read `text/markdown` URLs). The build copies `zwiftalizer.mjs` here for the page to use, and splits `DIAGNOSTICS.txt` into the small files in `docs/diagnostics/` (one of rules and one of fixes per section) that chatbots can read whole; both are ignored by git. |
+| `dist/trainerdx.mjs` | The whole parser as one JavaScript file with no dependencies. Works in browsers, Node, Deno, Bun. |
+| `dist/trainerdx-cli.mjs` | Command line: `node dist/trainerdx-cli.mjs Log.txt > report.json` |
+| `docs/` | The rider page and `DIAGNOSTICS.txt`, the diagnostic rules (markdown, saved as `.txt` because chatbots such as Gemini won't read `text/markdown` URLs). The build copies `trainerdx.mjs` here for the page to use, and splits `DIAGNOSTICS.txt` into the small files in `docs/diagnostics/` (one of rules and one of fixes per section) that chatbots can read whole; both are ignored by git. |
 
 ```js
-import { buildPrompt, parseLog, splitDiagnostics, summarizeReport } from "./zwiftalizer.mjs";
+import { buildPrompt, parseLog, splitDiagnostics, summarizeReport } from "./trainerdx.mjs";
 
 const report = parseLog(logText, "some-id"); // full report (large)
 const summary = summarizeReport(report);     // the figures the rules are checked against

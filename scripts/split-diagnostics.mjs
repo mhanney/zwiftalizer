@@ -2,7 +2,7 @@
 // chatbots can read whole. Run by `npm run build`, after the bundle is built.
 // The output is generated: edit docs/DIAGNOSTICS.txt, never these files.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { splitDiagnostics } from "../dist/zwiftalizer.mjs";
+import { splitDiagnostics } from "../dist/trainerdx.mjs";
 
 const out = new URL("../docs/diagnostics/", import.meta.url);
 rmSync(out, { recursive: true, force: true });

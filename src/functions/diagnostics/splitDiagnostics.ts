@@ -115,7 +115,7 @@ function splitDiagnostics(markdown: string): DiagnosticsSection[] {
           group.forEach(() => fileOfFix.set(fixIds[next++], name));
           return file(
             name,
-            `Zwiftalizer fixes: ${title} (file ${i + 1} of ${groups.length})`,
+            `TrainerDX fixes: ${title} (file ${i + 1} of ${groups.length})`,
             [
               `${credit} This file has the steps for ${group.length} fixes.`,
               ...group,
@@ -144,7 +144,7 @@ function splitDiagnostics(markdown: string): DiagnosticsSection[] {
       return {
         id,
         title,
-        rules: file(`${id}.txt`, `Zwiftalizer diagnostic rules: ${title}`, [
+        rules: file(`${id}.txt`, `TrainerDX diagnostic rules: ${title}`, [
           `${credit} This file has ${splitAtHeadings(body, "###").length} rules.`,
           rules,
         ]),

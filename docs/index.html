@@ -9,7 +9,7 @@
     -->
     <script>
       const GA_ID = "G-6JJE44PKJE";
-      const CONSENT_KEY = "zwiftalizer-analytics-consent";
+      const CONSENT_KEY = "trainerdx-analytics-consent";
       const EU_UK_REGIONS = [
         "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT",
         "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "IS", "LI", "NO",
@@ -92,7 +92,7 @@
     </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Zwiftalizer: diagnose your Zwift setup with ChatGPT, Claude or Gemini</title>
+    <title>TrainerDX: diagnose your Zwift setup with ChatGPT, Claude or Gemini</title>
     <style>
       :root {
         --fg: #1d1d1f;
@@ -254,7 +254,7 @@
     </div>
     <p class="note">
       🔒 Your log file stays on your computer. This page reads it in your web browser and doesn't
-      upload it anywhere, not even to Zwiftalizer. The only thing that leaves your computer is the
+      upload it anywhere, not even to TrainerDX. The only thing that leaves your computer is the
       short summary in step 3, and only when you paste it into a chatbot yourself.
     </p>
     <p id="status" role="status"></p>
@@ -287,7 +287,7 @@
       </p>
       <textarea id="summary"></textarea>
       <p class="note">
-        The text links to the Zwiftalizer diagnostic rules that apply to your log, and to the
+        The text links to the TrainerDX diagnostic rules that apply to your log, and to the
         steps for each fix. The chatbot opens those links itself.
         If it says it can't open links, try another chatbot, or turn on web search in its settings.
         You can read <a href="DIAGNOSTICS.txt" target="_blank" rel="noopener">all the rules and fixes</a> yourself.
@@ -295,15 +295,15 @@
 
       <h2><span class="step">4</span>Buy me a coffee</h2>
       <p>
-        Zwiftalizer is free and open source software. This step won't fix your Zwift setup, but if
-        Zwiftalizer helped you, you can
+        TrainerDX is free and open source software. This step won't fix your Zwift setup, but if
+        TrainerDX helped you, you can
         <a href="https://buymeacoffee.com/mhanney" target="_blank" rel="noopener">buy me a coffee</a>.
         Not required, but very much appreciated. Thank you.
       </p>
     </section>
 
     <footer>
-      Zwiftalizer © 2015–<span id="year">2026</span> Mike Hanney.
+      TrainerDX © 2015–<span id="year">2026</span> Mike Hanney.
       <a href="https://github.com/mhanney/zwiftalizer" target="_blank" rel="noopener">Source code</a>. Free and open source: code <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0</a>, diagnostics <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.
       Zwift is a trademark of Zwift, Inc. This site is not affiliated with Zwift.
       This page uses Google Analytics to count visits; your log file is never sent to it.
@@ -339,7 +339,7 @@
     </script>
 
     <script type="module">
-      import { buildPrompt, isZwiftLog, parseLog, splitDiagnostics } from "./zwiftalizer.mjs";
+      import { buildPrompt, isZwiftLog, parseLog, splitDiagnostics } from "./trainerdx.mjs";
 
       document.getElementById("year").textContent = String(new Date().getFullYear());
 

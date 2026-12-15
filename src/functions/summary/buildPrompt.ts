@@ -66,9 +66,9 @@ function buildPrompt(
   }
 
   const lines: string[] = [
-    "Please diagnose my Zwift setup. Below is a summary of my Zwift log, produced by the Zwiftalizer parser.",
+    "Please diagnose my Zwift setup. Below is a summary of my Zwift log, produced by the TrainerDX parser.",
     "",
-    "The Zwiftalizer diagnostic rules are in these files. Please read each one and check its rules against my summary:",
+    "The TrainerDX diagnostic rules are in these files. Please read each one and check its rules against my summary:",
     ...included.map((s: DiagnosticsSection) => link(s.rules)),
     "",
     "Tell me, in plain language for a non-technical person, which problems apply to my setup and what to fix first. Only tell me about the problems you find; there is no need to list the rules that pass. Refer to a rule by its title.",

@@ -42,7 +42,7 @@ report a parser bug or add a test:
    npm run build
    ```
 
-3. Don't commit the built bundle, `docs/zwiftalizer.mjs`. It is ignored by git, and a pull
+3. Don't commit the built bundle, `docs/trainerdx.mjs`. It is ignored by git, and a pull
    request that includes it fails the checks. The bundle is built from `src/` and deployed by
    GitHub Actions when a pull request is merged, so the page only ever runs reviewed source.
 4. Keep each pull request to one change, and explain the problem it fixes.

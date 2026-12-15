@@ -8,7 +8,7 @@ function fix(id: string, title: string, steps: string): string {
 }
 
 const SMALL: string = [
-  "# Zwiftalizer diagnostics",
+  "# TrainerDX diagnostics",
   "",
   "Intro text.",
   "",
