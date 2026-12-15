@@ -195,6 +195,18 @@
         text-decoration: underline;
         cursor: pointer;
       }
+      #contact-form label { display: block; margin: 10px 0; font-weight: 600; }
+      #contact-form input {
+        display: block;
+        width: 100%;
+        font: inherit;
+        font-weight: normal;
+        padding: 8px 10px;
+        border: 1px solid #d2d2d7;
+        border-radius: 8px;
+      }
+      #contact-form textarea { display: block; height: 160px; font: inherit; font-weight: normal; }
+      #contact-form .hp { position: absolute; left: -9999px; }
       footer { margin-top: 48px; color: var(--muted); font-size: 0.85em; }
     </style>
   </head>
@@ -302,6 +314,24 @@
       </p>
     </section>
 
+    <h2 id="contact">Contact me</h2>
+    <details>
+      <summary>Send a message</summary>
+      <form id="contact-form">
+        <label>Name <input name="name" required maxlength="100" autocomplete="name" /></label>
+        <label>Email <input name="email" type="email" required autocomplete="email" /></label>
+        <label>Subject <input name="subject" required maxlength="200" /></label>
+        <label>Message <textarea name="message" required minlength="10" maxlength="5000"></textarea></label>
+        <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off" /></label>
+        <button type="submit">Send</button>
+      </form>
+      <p id="contact-status" role="status"></p>
+      <p class="note">
+        Please don't paste your log file here. If you want help with a diagnosis, include the
+        summary from step 3 instead.
+      </p>
+    </details>
+
     <footer>
       TrainerDX © 2015–<span id="year">2026</span> Mike Hanney.
       <a href="https://github.com/mhanney/zwiftalizer" target="_blank" rel="noopener">Source code</a>. Free and open source: code <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0</a>, diagnostics <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.
@@ -335,6 +365,34 @@
       });
       document.getElementById("consent-open").addEventListener("click", () => {
         consentBanner.hidden = false;
+      });
+
+      const contactForm = document.getElementById("contact-form");
+      const contactStatus = document.getElementById("contact-status");
+      contactForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const button = contactForm.querySelector("button");
+        const body = Object.fromEntries(new FormData(contactForm));
+        body.timestamp = new Date().toISOString();
+        button.disabled = true;
+        contactStatus.className = "";
+        contactStatus.textContent = "Sending…";
+        try {
+          const res = await fetch("https://api.trainerdx.com/contact", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(res.status === 429 ? "Too many messages right now. Please try again in a minute." : data.message || "Something went wrong.");
+          contactForm.reset();
+          contactStatus.textContent = "Thanks, your message was sent. I'll reply by email.";
+        } catch (err) {
+          contactStatus.className = "error";
+          contactStatus.textContent = err instanceof TypeError ? "Couldn't reach the server. Please try again later." : err.message;
+        } finally {
+          button.disabled = false;
+        }
       });
     </script>
 
